@@ -60,6 +60,50 @@ jobs:
         run: ./gradlew assembleRelease
         continue-on-error: true
 
+      - name: Extract Version Name
+        id: get_version
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_ENV
+          echo "tag=v$VERSION_NAME" >> $GITHUB_ENV
+
+      - name: Release APK if tag matches
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ env.tag }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG exists. Checking assets."
+            gh release view "$TAG" --json assets -q '.assets[] | "\(.name)|\(.downloadCount)"' > assets_info.txt
+
+            # Find the release APK that was built. It could be signed or unsigned.
+            APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+
+            if [ -n "$APK_PATH" ]; then
+              APK_NAME=$(basename "$APK_PATH")
+              ASSET_INFO=$(grep "$APK_NAME" assets_info.txt || true)
+
+              if [ -n "$ASSET_INFO" ]; then
+                DOWNLOAD_COUNT=$(echo "$ASSET_INFO" | cut -d'|' -f2)
+                if [ "$DOWNLOAD_COUNT" -lt 5 ]; then
+                  echo "Download count ($DOWNLOAD_COUNT) is less than 5. Deleting old asset $APK_NAME..."
+                  gh release delete-asset "$TAG" "$APK_NAME" -y
+                  echo "Uploading new asset $APK_NAME..."
+                  gh release upload "$TAG" "$APK_PATH" --clobber
+                else
+                  echo "Download count ($DOWNLOAD_COUNT) is 5 or more. Not overwriting."
+                fi
+              else
+                echo "Asset $APK_NAME not found in release. Uploading new..."
+                gh release upload "$TAG" "$APK_PATH" --clobber
+              fi
+            else
+              echo "No Release APK found to upload."
+            fi
+          else
+            echo "Release $TAG does not exist. Skipping release upload."
+          fi
+
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:

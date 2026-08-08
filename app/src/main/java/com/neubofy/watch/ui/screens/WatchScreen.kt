@@ -67,7 +67,7 @@ fun WatchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceBlack)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -76,12 +76,12 @@ fun WatchScreen(
             "Watch",
             fontSize = 28.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = Gold
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             if (isConnected) "Connected" else "Disconnected",
             style = MaterialTheme.typography.bodySmall,
-            color = if (isConnected) Color(0xFF4CAF50) else TextMuted
+            color = if (isConnected) Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -95,19 +95,19 @@ fun WatchScreen(
                         context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     },
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Gold.copy(alpha = 0.1f))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.MusicNote, null, tint = Gold, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Enable Watch Features", fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Notification access is required for song info and app alerts", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Enable Watch Features", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Notification access is required for song info and app alerts", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(Icons.Default.ChevronRight, null, tint = Gold)
+                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -131,14 +131,14 @@ fun WatchScreen(
             icon = Icons.Default.Hearing,
             title = "Voice Assistant",
             subtitle = if (voiceAssistantEnabled) "Tap watch button to trigger phone assistant" else "Feature disabled",
-            accent = if (voiceAssistantEnabled) Gold else Color.Gray,
+            accent = if (voiceAssistantEnabled) MaterialTheme.colorScheme.primary else Color.Gray,
             trailing = {
                 Switch(
                     checked = voiceAssistantEnabled,
                     onCheckedChange = { scope.launch { appCache.setVoiceAssistantEnabled(it) } },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Gold,
-                        checkedTrackColor = Gold.copy(alpha = 0.4f)
+                        checkedThumbColor = MaterialTheme.colorScheme.primary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                     )
                 )
             }
@@ -154,7 +154,7 @@ fun WatchScreen(
                 .fillMaxWidth()
                 .clickable { showUserInfoDialog = true },
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = SurfaceCard)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -170,14 +170,14 @@ fun WatchScreen(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("Personal Stats", fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text("Personal Stats", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                         Text(
                             "${userHeight}cm • ${userWeight}kg • ${userAge}y • ${if (userIsMale) "Male" else "Female"}",
-                            style = MaterialTheme.typography.bodySmall, color = TextMuted
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                Icon(Icons.Default.Edit, null, tint = TextMuted, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -220,7 +220,7 @@ fun FeatureCard(
             .fillMaxWidth()
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
             modifier = Modifier.padding(14.dp).fillMaxWidth(),
@@ -236,13 +236,13 @@ fun FeatureCard(
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (trailing != null) {
                 trailing()
             } else if (onClick != null) {
-                Icon(Icons.Default.ChevronRight, null, tint = TextMuted)
+                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.outline)
             }
         }
     }

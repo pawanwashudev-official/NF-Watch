@@ -1,0 +1,7 @@
+ci: update GitHub Actions workflow to publish matching release APKs
+
+- Enhanced `.github/workflows/build_apk.yml` to automatically extract the `versionName` from `app/build.gradle.kts`.
+- Added logic to check if a corresponding Git tag (`v{versionName}`) exists using the `gh` CLI.
+- If the tag exists, the workflow now checks the download count of the existing release APK asset.
+- If the download count is less than 5, it automatically deletes the old asset and uploads the newly built release APK, overriding it.
+- This ensures that minor pre-release builds can overwrite their matching tags safely without cluttering releases or affecting users if they haven't heavily downloaded it.

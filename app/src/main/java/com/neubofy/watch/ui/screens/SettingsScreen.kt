@@ -51,11 +51,11 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.Bold, color = Gold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceBlack)
+                title = { Text("Settings", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
-        containerColor = SurfaceBlack
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -68,9 +68,9 @@ fun SettingsScreen(
             SettingSectionTitle("Watch")
             GlassSettingsCard {
                 SettingRow(Icons.Default.Watch, "Name", pairedName ?: "Not paired")
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(Icons.Default.Bluetooth, "Address", pairedAddress ?: "—")
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(
                     Icons.Default.Circle, "Status",
                     when (connectionState) {
@@ -91,32 +91,32 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.AccessTime, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.AccessTime, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Sync Time on Connect", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text("Set watch clock when app connects", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Sync Time on Connect", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Set watch clock when app connects", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = syncTimeOnConnect,
                         onCheckedChange = { scope.launch { appCache.setSyncTimeOnConnect(it) } },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Gold,
-                            checkedTrackColor = Gold.copy(alpha = 0.3f)
+                            checkedThumbColor = MaterialTheme.colorScheme.primary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
                         )
                     )
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // Weather sync interval
                 Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Cloud, null, tint = Gold, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Cloud, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Weather Sync Interval", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                            Text("Push weather to watch every $weatherSyncHours hours", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                            Text("Weather Sync Interval", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                            Text("Push weather to watch every $weatherSyncHours hours", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -130,10 +130,10 @@ fun SettingsScreen(
                                 onClick = { scope.launch { appCache.setWeatherSyncHours(hours) } },
                                 label = { Text("${hours}h", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Gold.copy(alpha = 0.2f),
-                                    selectedLabelColor = Gold,
-                                    containerColor = SurfaceGlass,
-                                    labelColor = TextSecondary
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
@@ -160,8 +160,8 @@ fun SettingsScreen(
                         Text(weatherEmoji, fontSize = 32.sp)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("${weatherTemp}°C", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = TextPrimary)
-                            Text(weatherCity, style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                            Text("${weatherTemp}°C", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.onBackground)
+                            Text(weatherCity, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     
@@ -169,7 +169,7 @@ fun SettingsScreen(
                     Text(
                         "Weather is automatically fetched using your device's location via Open-Meteo (free, no API key). Updated on every watch connect and when the watch requests it.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -178,7 +178,7 @@ fun SettingsScreen(
                         onClick = { connectionManager.sendWeatherUpdate() },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Gold.copy(alpha = 0.1f), contentColor = Gold)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), contentColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(Icons.Default.CloudSync, null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -206,15 +206,15 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.FavoriteBorder, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.FavoriteBorder, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Auto Heart Rate", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Auto Heart Rate", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Switch(
                         checked = autoMeasureHr,
                         onCheckedChange = { scope.launch { appCache.setAutoMeasureConfig(metricType = "heart_rate", enabled = it) } },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
                 
@@ -223,15 +223,15 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.WaterDrop, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.WaterDrop, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Auto Blood Oxygen", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Auto Blood Oxygen", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Switch(
                         checked = autoMeasureSpO2,
                         onCheckedChange = { scope.launch { appCache.setAutoMeasureConfig(metricType = "spo2", enabled = it) } },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
 
@@ -240,15 +240,15 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.MonitorHeart, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.MonitorHeart, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Auto Blood Pressure", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Auto Blood Pressure", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Switch(
                         checked = autoMeasureBp,
                         onCheckedChange = { scope.launch { appCache.setAutoMeasureConfig(metricType = "blood_pressure", enabled = it) } },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
 
@@ -257,19 +257,19 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Psychology, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Psychology, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Auto Stress Monitor", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Auto Stress Monitor", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Switch(
                         checked = autoMeasureStress,
                         onCheckedChange = { scope.launch { appCache.setAutoMeasureConfig(metricType = "stress", enabled = it) } },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // Watch Button Action Option
                 val watchButtonAction by appCache.watchButtonAction.collectAsState(initial = "Flashlight")
@@ -283,15 +283,15 @@ fun SettingsScreen(
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.TouchApp, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.TouchApp, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Watch Button Action", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text("Custom action for camera button", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Watch Button Action", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Custom action for camera button", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
                         text = watchButtonAction,
-                        color = Gold,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(end = 8.dp)
@@ -327,9 +327,9 @@ fun SettingsScreen(
                 // Watch Face
                 Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Watch, null, tint = Gold, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Watch, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Watch Face Index: $watchFaceIndex", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Watch Face Index: $watchFaceIndex", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Slider(
                         value = watchFaceIndex.toFloat(),
@@ -337,22 +337,22 @@ fun SettingsScreen(
                         onValueChangeFinished = { connectionManager.setWatchFace(watchFaceIndex) },
                         valueRange = 1f..6f,
                         steps = 4,
-                        colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold.copy(alpha = 0.5f))
+                        colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                     )
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // Quick View Toggle
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Visibility, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Visibility, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Raise to Wake (Quick View)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text("Turn screen on when raising wrist", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Raise to Wake (Quick View)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Turn screen on when raising wrist", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = quickViewEnabled,
@@ -360,11 +360,11 @@ fun SettingsScreen(
                             scope.launch { appCache.setWatchSettings(quickView = it) }
                             connectionManager.setQuickView(it)
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
                 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // DND Sync Toggle
                 val syncDndWithPhone by appCache.syncDndWithPhone.collectAsState(initial = false)
@@ -372,22 +372,22 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Sync, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Sync, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Sync DND with Phone", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text("Mirror phone Do Not Disturb mode", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Sync DND with Phone", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Mirror phone Do Not Disturb mode", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = syncDndWithPhone,
                         onCheckedChange = { 
                             scope.launch { appCache.setWatchSettings(syncDnd = it) }
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // DND Toggle with Schedule
                 var dndStartHour by remember { mutableIntStateOf(22) }
@@ -399,11 +399,11 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.DoNotDisturbOn, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.DoNotDisturbOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Do Not Disturb", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text("${dndStartHour}:${String.format("%02d", dndStartMin)} – ${dndEndHour}:${String.format("%02d", dndEndMin)}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Do Not Disturb", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text("${dndStartHour}:${String.format("%02d", dndStartMin)} – ${dndEndHour}:${String.format("%02d", dndEndMin)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = dndEnabled,
@@ -411,44 +411,44 @@ fun SettingsScreen(
                             scope.launch { appCache.setWatchSettings(dnd = it) }
                             connectionManager.setDnd(it, dndStartHour, dndStartMin, dndEndHour, dndEndMin)
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
 
                 // DND Schedule sliders (only shown when DND is on)
                 if (dndEnabled) {
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
-                        Text("Start: ${dndStartHour}:${String.format("%02d", dndStartMin)}", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                        Text("Start: ${dndStartHour}:${String.format("%02d", dndStartMin)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Slider(
                             value = (dndStartHour * 60 + dndStartMin).toFloat(),
                             onValueChange = { dndStartHour = (it / 60).toInt(); dndStartMin = (it % 60).toInt() },
                             onValueChangeFinished = { connectionManager.setDnd(true, dndStartHour, dndStartMin, dndEndHour, dndEndMin) },
                             valueRange = 0f..1439f,
-                            colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold.copy(alpha = 0.5f))
+                            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                         )
-                        Text("End: ${dndEndHour}:${String.format("%02d", dndEndMin)}", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+                        Text("End: ${dndEndHour}:${String.format("%02d", dndEndMin)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Slider(
                             value = (dndEndHour * 60 + dndEndMin).toFloat(),
                             onValueChange = { dndEndHour = (it / 60).toInt(); dndEndMin = (it % 60).toInt() },
                             onValueChangeFinished = { connectionManager.setDnd(true, dndStartHour, dndStartMin, dndEndHour, dndEndMin) },
                             valueRange = 0f..1439f,
-                            colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold.copy(alpha = 0.5f))
+                            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                         )
                     }
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // Power Saving Toggle
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.BatterySaver, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.BatterySaver, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Power Saving Mode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text("Conserve watch battery", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Power Saving Mode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Conserve watch battery", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = powerSavingEnabled,
@@ -456,7 +456,7 @@ fun SettingsScreen(
                             scope.launch { appCache.setWatchSettings(powerSaving = it) }
                             connectionManager.setPowerSaving(it)
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
             }
@@ -475,11 +475,11 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Schedule, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Schedule, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("24-Hour Time Format", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text(if (is24Hour) "14:00" else "2:00 PM", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("24-Hour Time Format", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text(if (is24Hour) "14:00" else "2:00 PM", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = is24Hour,
@@ -487,22 +487,22 @@ fun SettingsScreen(
                             scope.launch { appCache.setWatchSettings(is24HourSys = it) }
                             connectionManager.setTimeFormat(it)
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // Metric Toggle
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Straighten, null, tint = Gold, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Straighten, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Metric System", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                        Text(if (isMetric) "Kilometers / Celsius" else "Miles / Fahrenheit", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Metric System", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+                        Text(if (isMetric) "Kilometers / Celsius" else "Miles / Fahrenheit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = isMetric,
@@ -510,18 +510,18 @@ fun SettingsScreen(
                             scope.launch { appCache.setWatchSettings(isMetricSys = it) }
                             connectionManager.setMetricSystem(it)
                         },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Gold, checkedTrackColor = Gold.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
                 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 
                 // Goal Steps Slider
                 Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.DirectionsWalk, null, tint = Gold, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.DirectionsWalk, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Daily Step Goal: $goalSteps", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Daily Step Goal: $goalSteps", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Slider(
                         value = goalSteps.toFloat(),
@@ -529,11 +529,11 @@ fun SettingsScreen(
                         onValueChangeFinished = { connectionManager.setGoalSteps(goalSteps) },
                         valueRange = 1000f..30000f,
                         steps = 28,
-                        colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold.copy(alpha = 0.5f))
+                        colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                     )
                 }
 
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
                 // Calorie Burn Goal Slider
                 val goalCalories by appCache.goalCalories.collectAsState(initial = 500)
@@ -541,7 +541,7 @@ fun SettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.LocalFireDepartment, null, tint = Color(0xFFFF9800), modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Daily Calorie Goal: $goalCalories kcal", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                        Text("Daily Calorie Goal: $goalCalories kcal", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
                     }
                     Slider(
                         value = goalCalories.toFloat(),
@@ -562,20 +562,20 @@ fun SettingsScreen(
             SettingSectionTitle("Privacy")
             GlassSettingsCard {
                 Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Shield, null, tint = AccentTeal, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("100% Offline", fontWeight = FontWeight.SemiBold, color = TextPrimary, fontSize = 14.sp)
-                        Text("No internet permission • No cloud sync", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("100% Offline", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
+                        Text("No internet permission • No cloud sync", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.MicOff, null, tint = AccentPurple, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.MicOff, null, tint = MaterialTheme.colorScheme.inversePrimary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("No Microphone Access", fontWeight = FontWeight.SemiBold, color = TextPrimary, fontSize = 14.sp)
-                        Text("Mic permission explicitly blocked", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("No Microphone Access", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
+                        Text("Mic permission explicitly blocked", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -586,9 +586,9 @@ fun SettingsScreen(
             SettingSectionTitle("About")
             GlassSettingsCard {
                 SettingRow(Icons.Default.Info, "App", "NF Watch v1.0.0")
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(Icons.Default.Person, "Developer", "Pawan Washudev")
-                HorizontalDivider(color = Gold.copy(alpha = 0.06f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(Icons.Default.Storage, "Storage", "Health Connect")
             }
 
@@ -609,9 +609,9 @@ fun SettingsScreen(
                     },
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentRed),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(AccentRed.copy(alpha = 0.4f))
+                        brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.error.copy(alpha = 0.4f))
                     )
                 ) {
                     Icon(Icons.Default.LinkOff, null)
@@ -630,7 +630,7 @@ private fun SettingSectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        color = Gold,
+        color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 8.dp)
     )
@@ -641,9 +641,9 @@ private fun GlassSettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Gold.copy(alpha = 0.08f), RoundedCornerShape(14.dp)),
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
-        color = SurfaceCard.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         tonalElevation = 0.dp,
     ) {
         Column(content = content)
@@ -658,10 +658,10 @@ private fun SettingRow(icon: ImageVector, label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-            Icon(icon, null, tint = Gold.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(12.dp))
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = TextPrimary)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onBackground)
     }
 }

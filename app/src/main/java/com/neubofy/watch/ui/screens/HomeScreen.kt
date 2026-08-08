@@ -178,7 +178,7 @@ fun HomeScreen(
         state = pullToRefreshState,
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceBlack)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -197,7 +197,7 @@ fun HomeScreen(
                     "NF Watch",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Gold
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -213,7 +213,7 @@ fun HomeScreen(
                     Text(
                         pairedName ?: "No watch paired",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -222,16 +222,16 @@ fun HomeScreen(
                 if (displayBattery != null) {
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = SurfaceCard,
-                        modifier = Modifier.border(1.dp, Gold.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.BatteryFull, null, tint = GoldAccent, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.BatteryFull, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("$displayBattery%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("$displayBattery%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 }
@@ -245,19 +245,19 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).clickable { onNavigateToDetail("permissions_redirect") },
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Gold.copy(alpha = 0.1f))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.ErrorOutline, null, tint = Gold, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.ErrorOutline, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Permissions Missing", fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Tap to fix and enable watch connection", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Permissions Missing", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Tap to fix and enable watch connection", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(Icons.Default.ChevronRight, null, tint = Gold)
+                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -274,21 +274,21 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = AccentRed.copy(alpha = pulseGlow))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.error.copy(alpha = pulseGlow))
             ) {
                 Row(
-                    modifier = Modifier.padding(14.dp).fillMaxWidth().border(2.dp, AccentRed, RoundedCornerShape(16.dp)).padding(12.dp),
+                    modifier = Modifier.padding(14.dp).fillMaxWidth().border(2.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(16.dp)).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Icon(Icons.Default.Warning, null, tint = AccentRed, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(32.dp))
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("SOS ACTIVE", color = AccentRed, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                        Text("USE WATCH TO STOP ALARM", color = AccentRed.copy(alpha = 0.8f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("SOS ACTIVE", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                        Text("USE WATCH TO STOP ALARM", color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
-                    Icon(Icons.Default.Warning, null, tint = AccentRed, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(32.dp))
                 }
             }
         }
@@ -300,14 +300,14 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.WatchOff, null, tint = TextMuted, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.WatchOff, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Disconnected", fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Tap to reconnect", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text("Disconnected", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                        Text("Tap to reconnect", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { connectionManager.reconnect() }) {
-                        Icon(Icons.Default.Refresh, null, tint = Gold)
+                        Icon(Icons.Default.Refresh, null, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -467,12 +467,12 @@ fun HomeScreen(
                 modifier = Modifier.padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Shield, null, tint = Gold.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     "100% Offline • No data leaves your phone",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -484,7 +484,7 @@ fun HomeScreen(
             Text(
                 "↓ Pull down to sync",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextMuted.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
@@ -537,9 +537,9 @@ fun MiniStatItem(icon: ImageVector, value: String, unit: String, color: Color) {
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier
-            .border(1.dp, Gold.copy(alpha = 0.08f), RoundedCornerShape(16.dp)),
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        color = SurfaceCard.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         tonalElevation = 0.dp,
     ) {
         content()

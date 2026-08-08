@@ -79,7 +79,7 @@ fun createDarkScheme(accentColor: Color) = darkColorScheme(
     onBackground = TextPrimary,
     surface = SurfaceDark,
     onSurface = TextPrimary,
-    surfaceVariant = SurfaceCard,
+    surfaceVariant = SurfaceGlass,
     onSurfaceVariant = TextSecondary,
     outline = accentColor.copy(alpha = 0.3f),
     error = AccentRed
@@ -93,8 +93,8 @@ fun createLightScheme(accentColor: Color) = lightColorScheme(
     onBackground = Color(0xFF1A1A0F),
     surface = Color.White,
     onSurface = Color(0xFF1A1A0F),
-    surfaceVariant = Color(0xFFF5F0E2),
-    onSurfaceVariant = Color(0xFF5A553C),
+    surfaceVariant = Color(0xFFE0E0E0),
+    onSurfaceVariant = Color(0xFF424242),
     outline = accentColor.copy(alpha = 0.3f),
 )
 
@@ -149,7 +149,7 @@ private val NfWatchTypography = Typography(
 
 @Composable
 fun NFWatchTheme(
-    darkTheme: Boolean = true, // Always dark for premium feel
+    darkTheme: Boolean = isSystemInDarkTheme(),
     accentName: String = "Gold",
     content: @Composable () -> Unit
 ) {
