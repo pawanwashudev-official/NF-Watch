@@ -61,7 +61,7 @@ class AppCache(private val context: Context) {
         val USER_IS_MALE = booleanPreferencesKey("user_is_male")
         val LAST_SYNC_TIMESTAMP = longPreferencesKey("last_sync_timestamp")
         val GOAL_CALORIES = intPreferencesKey("goal_calories")
-        val VOICE_ASSISTANT_ENABLED = booleanPreferencesKey("voice_assistant_enabled")
+        val BACKGROUND_SYNC_ENABLED = booleanPreferencesKey("background_sync_enabled")
         val ALLOWED_NOTIFICATION_PACKAGES = stringSetPreferencesKey("allowed_notification_packages")
         val NOTIFICATION_MIRROR_ENABLED = booleanPreferencesKey("notification_mirror_enabled")
         val MUSIC_MIRROR_ENABLED = booleanPreferencesKey("music_mirror_enabled")
@@ -112,7 +112,7 @@ class AppCache(private val context: Context) {
     val userAge: Flow<Int> = context.dataStore.data.map { it[USER_AGE] ?: 25 }
     val userIsMale: Flow<Boolean> = context.dataStore.data.map { it[USER_IS_MALE] ?: true }
     val goalCalories: Flow<Int> = context.dataStore.data.map { it[GOAL_CALORIES] ?: 500 }
-    val voiceAssistantEnabled: Flow<Boolean> = context.dataStore.data.map { it[VOICE_ASSISTANT_ENABLED] ?: false }
+    val backgroundSyncEnabled: Flow<Boolean> = context.dataStore.data.map { it[BACKGROUND_SYNC_ENABLED] ?: true }
     val allowedNotificationPackages: Flow<Set<String>> = context.dataStore.data.map { it[ALLOWED_NOTIFICATION_PACKAGES] ?: emptySet() }
     val notificationMirrorEnabled: Flow<Boolean> = context.dataStore.data.map { it[NOTIFICATION_MIRROR_ENABLED] ?: false }
     val musicMirrorEnabled: Flow<Boolean> = context.dataStore.data.map { it[MUSIC_MIRROR_ENABLED] ?: true }
@@ -252,8 +252,8 @@ class AppCache(private val context: Context) {
         context.dataStore.edit { prefs -> prefs[GOAL_CALORIES] = kcal }
     }
 
-    suspend fun setVoiceAssistantEnabled(enabled: Boolean) {
-        context.dataStore.edit { prefs -> prefs[VOICE_ASSISTANT_ENABLED] = enabled }
+    suspend fun setBackgroundSyncEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[BACKGROUND_SYNC_ENABLED] = enabled }
     }
 
     suspend fun setNotificationMirrorEnabled(enabled: Boolean) {

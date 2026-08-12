@@ -52,6 +52,10 @@ private fun PrivacyPolicyScreen() {
 
 • Health data (heart rate, steps, sleep, SpO2) is stored in Android Health Connect — the operating system's health data store. You control this data through Health Connect settings.
 
+• Device Administrator permission is used exclusively to allow you to instantly lock your phone remotely via the watch's Find Phone or Camera Button features.
+
+• Notification Listener access is used exclusively to securely mirror your selected notifications and media playback controls to your watch. No notification content is stored on the phone.
+
 • NF Watch only uses Bluetooth to communicate with your GoBoult smartwatch. No other wireless communication occurs.
 
 • No analytics, tracking, or telemetry of any kind.

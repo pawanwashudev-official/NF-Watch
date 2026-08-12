@@ -157,15 +157,14 @@ class BleConnectionManager private constructor(private val context: Context) {
     private var lastSpO2Value = 0
     private var lastBpSyncTime = 0L
     private var lastBpValue = ""
-    private var mediaPlayer: MediaPlayer? = null
+
     private var audioTrack: AudioTrack? = null
     private var originalVolume: Int = -1
     private var volumeGuardianJob: Job? = null
     private var sosJob: Job? = null
     private var findPhoneAutoStopJob: Job? = null
     private var vibrator: Vibrator? = null
-    private var mediaRecorder: android.media.MediaRecorder? = null
-    private var isRecordingVoice = false
+
 
     private val pendingManualValues = mutableMapOf<String, Double>()
     private var measurementWatchdog: Job? = null
@@ -590,9 +589,7 @@ class BleConnectionManager private constructor(private val context: Context) {
             }
             is GoBoultProtocol.ParsedData.MusicControl -> handleMusicControl(parsed.action)
 
-            is GoBoultProtocol.ParsedData.VoiceAssistantTrigger -> {
-                if (parsed.isStart) triggerVoiceAssistant()
-            }
+
             is GoBoultProtocol.ParsedData.CameraEvent -> handleCameraEvent(parsed.action)
 
             is GoBoultProtocol.ParsedData.DndToggle -> {
@@ -1367,134 +1364,9 @@ class BleConnectionManager private constructor(private val context: Context) {
         }
     }
 
-    private var lastVoiceAssistantTime = 0L
-
-    private fun triggerVoiceAssistant() {
-        scope.launch {
-            val enabled = appCache.voiceAssistantEnabled.firstOrNull() ?: false
-            if (!enabled) {
-                addLog("EVENT", "VOICE", null, null, null, "Voice Assistant ignored (disabled in settings)")
-                return@launch
-            }
-
-            val now = System.currentTimeMillis()
-            if (now - lastVoiceAssistantTime < 1000) {
-                addLog("EVENT", "VOICE", null, null, null, "Voice Assistant ignored (debounced)")
-                return@launch
-            }
-            lastVoiceAssistantTime = now
-            
-            try {
-                // Target Google Assistant directly for instant activation
-                val i = android.content.Intent(android.content.Intent.ACTION_VOICE_COMMAND).apply { 
-                    setPackage("com.google.android.googlequicksearchbox")
-                    flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra("android.speech.extra.DICTATION_MODE", true)
-                    putExtra("android.speech.extra.GET_AUDIO_FORMAT", "audio/AMR")
-                    putExtra("android.speech.extra.GET_AUDIO", true)
-                    
-                    // Tell the assistant to use the Bluetooth SCO headset (the watch)
-                    putExtra("android.intent.extra.VOICE_PROMPT", true)
-                }
-                
-                // Fallback to generic voice command if Google app is not available
-                if (i.resolveActivity(context.packageManager) != null) {
-                    context.startActivity(i)
-                } else {
-                    val fallback = android.content.Intent(android.content.Intent.ACTION_VOICE_COMMAND).apply {
-                        flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    context.startActivity(fallback)
-                }
-                
-                // Add a small delay then attempt to start Bluetooth SCO
-                scope.launch {
-                    delay(500)
-                    try {
-                        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-                        if (!audioManager.isBluetoothScoOn) {
-                            audioManager.startBluetoothSco()
-                            audioManager.isBluetoothScoOn = true
-                        }
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Failed to start Bluetooth SCO", e)
-                    }
-                }
-
-                addLog("EVENT", "VOICE", null, null, null, "Voice Assistant triggered with SCO attempt")
-            } catch (e: Exception) { 
-                Log.e(TAG, "Assistant failed", e) 
-                addLog("ERROR", "VOICE", null, null, null, "Assistant failed: ${e.message}")
-            }
-        }
-    }
 
 
-    private fun toggleVoiceRecording() {
-        if (!isRecordingVoice) {
-            try {
-                if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                    addLog("EVENT", "VOICE_REC", null, null, null, "Microphone permission required")
-                    return
-                }
-                val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                val displayName = "NF watch $timestamp"
-                
-                val resolver = context.contentResolver
-                val contentValues = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, "$displayName.mp3")
-                    put(MediaStore.MediaColumns.MIME_TYPE, "audio/mpeg")
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_RECORDINGS)
-                    }
-                }
-                
-                val audioUri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, contentValues)
-                if (audioUri == null) {
-                    addLog("ERROR", "VOICE_REC", null, null, null, "Failed to create MediaStore entry")
-                    return
-                }
 
-                val pfd = resolver.openFileDescriptor(audioUri, "w")
-                if (pfd == null) {
-                    addLog("ERROR", "VOICE_REC", null, null, null, "Failed to open file descriptor")
-                    return
-                }
-
-                mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    MediaRecorder(context)
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaRecorder()
-                }
-                
-                mediaRecorder?.apply {
-                    setAudioSource(MediaRecorder.AudioSource.MIC)
-                    setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                    setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                    setOutputFile(pfd.fileDescriptor)
-                    prepare()
-                    start()
-                }
-                isRecordingVoice = true
-                addLog("EVENT", "VOICE_REC", null, null, null, "Started recording: $displayName (Recordings folder)")
-            } catch (e: Exception) {
-                Log.e(TAG, "Voice recording start failed", e)
-                addLog("ERROR", "VOICE_REC", null, null, null, "Start failed: ${e.message}")
-            }
-        } else {
-            try {
-                mediaRecorder?.stop()
-                mediaRecorder?.release()
-                mediaRecorder = null
-                isRecordingVoice = false
-                addLog("EVENT", "VOICE_REC", null, null, null, "Stopped voice recording")
-            } catch (e: Exception) {
-                Log.e(TAG, "Voice recording stop failed", e)
-                addLog("ERROR", "VOICE_REC", null, null, null, "Stop failed: ${e.message}")
-            }
-        }
-    }
 
     private fun handleCameraEvent(action: Int) {
         addLog("EVENT", "CAMERA", null, null, null, "Camera event: action=$action")
@@ -1516,9 +1388,7 @@ class BleConnectionManager private constructor(private val context: Context) {
                         _isTorchOn.value = newState
                         addLog("EVENT", "TORCH", null, null, null, "Torch toggled: ${if (newState) "ON" else "OFF"}")
                     }
-                    "Voice Recorder" -> {
-                        toggleVoiceRecording()
-                    }
+
                     "Mute/Unmute Phone" -> {
                         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                         val currentMode = audioManager.ringerMode
@@ -1528,6 +1398,17 @@ class BleConnectionManager private constructor(private val context: Context) {
                         } else {
                             try { audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL } catch(e:Exception){}
                             addLog("EVENT", "UNMUTE", null, null, null, "Phone set to Normal Ringer Mode")
+                        }
+                    }
+
+                    "Lock Phone" -> {
+                        val devicePolicyManager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+                        val componentName = android.content.ComponentName(context, com.neubofy.watch.service.AdminReceiver::class.java)
+                        if (devicePolicyManager.isAdminActive(componentName)) {
+                            devicePolicyManager.lockNow()
+                            addLog("EVENT", "LOCK", null, null, null, "Phone locked via Watch Camera Button")
+                        } else {
+                            addLog("EVENT", "LOCK", null, null, null, "Lock failed: Device Admin not granted")
                         }
                     }
                 }
@@ -1554,6 +1435,7 @@ class BleConnectionManager private constructor(private val context: Context) {
         if (devicePolicyManager.isAdminActive(componentName)) {
             devicePolicyManager.lockNow()
         }
+
 
         // --- ENHANCED FIND PHONE: Turn off DND, Turn on Wi-Fi, Turn on Bluetooth ---
         try {
@@ -1617,10 +1499,7 @@ class BleConnectionManager private constructor(private val context: Context) {
             // 🛡️ Volume Guardian: Resets volume to 100% every 3 seconds
             am.setStreamVolume(AudioManager.STREAM_ALARM, maxVolume, 0)
 
-            // Show warning
-            val intent = android.content.Intent("com.neubofy.watch.SHOW_WARNING_OVERLAY")
-            intent.putExtra("source", source)
-            context.sendBroadcast(intent)
+
 
             volumeGuardianJob = scope.launch(Dispatchers.Main) {
                 while(isActive) {
@@ -1736,8 +1615,7 @@ class BleConnectionManager private constructor(private val context: Context) {
             
             vibrator?.cancel()
 
-            val intent = android.content.Intent("com.neubofy.watch.HIDE_WARNING_OVERLAY")
-            context.sendBroadcast(intent)
+
 
             vibrator = null
 
@@ -1745,9 +1623,7 @@ class BleConnectionManager private constructor(private val context: Context) {
             audioTrack?.release()
             audioTrack = null
 
-            mediaPlayer?.stop()
-            mediaPlayer?.release()
-            mediaPlayer = null
+
             
             // Final Torch Clean
             val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager

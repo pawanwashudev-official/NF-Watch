@@ -58,8 +58,16 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Schedule the "Hour Waker" for periodic background sync and reconnection insurance
-        com.neubofy.watch.worker.WatchSyncWorker.schedule(this, 60)
+        // Observe background sync setting and start/stop worker
+        lifecycleScope.launch {
+            appCache.backgroundSyncEnabled.collect { enabled ->
+                if (enabled) {
+                    com.neubofy.watch.worker.WatchSyncWorker.schedule(this@MainActivity, 60)
+                } else {
+                    com.neubofy.watch.worker.WatchSyncWorker.cancel(this@MainActivity)
+                }
+            }
+        }
 
         // Conditional Foreground Service Start
         lifecycleScope.launch {
@@ -261,6 +269,9 @@ fun NFWatchApp(
                     appCache = appCache,
                     onNavigateToNotifications = {
                         navController.navigate("notification_settings")
+                    },
+                    onNavigateToPermissions = {
+                        navController.navigate("permissions")
                     }
                 )
             }

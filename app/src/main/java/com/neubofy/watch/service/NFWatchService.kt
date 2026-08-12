@@ -41,64 +41,6 @@ class NFWatchService : Service() {
 
 
 
-    private var overlayView: android.view.View? = null
-
-    private val overlayReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val windowManager = getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager
-            if (intent.action == "com.neubofy.watch.SHOW_WARNING_OVERLAY") {
-                val source = intent.getStringExtra("source")
-                if (overlayView == null) {
-                    val linearLayout = android.widget.LinearLayout(context).apply {
-                        orientation = android.widget.LinearLayout.VERTICAL
-                        setBackgroundColor(android.graphics.Color.RED)
-                        gravity = android.view.Gravity.CENTER
-                        setPadding(32, 32, 32, 32)
-
-                        val warningText = android.widget.TextView(context).apply {
-                            text = "🚨 EMERGENCY ALERT 🚨\n\nUNAUTHORIZED ACCESS DETECTED!\n\nTHIS DEVICE IS LOCKED AND TRACKED.\n\nLIVE VIDEO, AUDIO, AND GPS COORDINATES ARE BEING TRANSMITTED VIA SATELLITE LINK TO THE OWNER.\n\nCONTACT: pawanwashudev@gmail.com\nPHONE: 8521221847, 9507952877\n\nUNLOCK THE DEVICE IMMEDIATELY TO DISMISS THE ALARM AND STOP TRANSMISSION."
-                            setTextColor(android.graphics.Color.WHITE)
-                            textSize = 24f
-                            gravity = android.view.Gravity.CENTER
-                            setTypeface(null, android.graphics.Typeface.BOLD)
-                        }
-                        addView(warningText)
-                    }
-                    overlayView = linearLayout
-
-                    val params = android.view.WindowManager.LayoutParams(
-                        android.view.WindowManager.LayoutParams.MATCH_PARENT,
-                        android.view.WindowManager.LayoutParams.MATCH_PARENT,
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else android.view.WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,
-                        android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
-                        android.graphics.PixelFormat.TRANSLUCENT
-                    )
-                    params.gravity = android.view.Gravity.CENTER
-
-                    try {
-                        windowManager.addView(overlayView, params)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Could not show overlay warning. Permission might be missing.", e)
-                    }
-                }
-            } else if (intent.action == "com.neubofy.watch.HIDE_WARNING_OVERLAY") {
-                if (overlayView != null) {
-                    try {
-                        windowManager.removeView(overlayView)
-                    } catch (e: Exception) {}
-                    overlayView = null
-                }
-            }
-        }
-    }
-
-
-
-
-
-
-
-
 
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -168,13 +110,6 @@ class NFWatchService : Service() {
             Log.e(TAG, "Failed to startForeground: ${e.message}")
         }
 
-        // Register Bluetooth state listener
-
-        val filter = android.content.IntentFilter().apply {
-            addAction("com.neubofy.watch.SHOW_WARNING_OVERLAY")
-            addAction("com.neubofy.watch.HIDE_WARNING_OVERLAY")
-        }
-        androidx.core.content.ContextCompat.registerReceiver(this, overlayReceiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
 
         val prefs = getSharedPreferences("nf_watch_boot", Context.MODE_PRIVATE)
         registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_PRESENT))
@@ -332,7 +267,6 @@ class NFWatchService : Service() {
         Log.d(TAG, "Service onDestroy")
         try { connectionManager.stopPhoneRing() } catch (e: Exception) {}
         try {
-            unregisterReceiver(overlayReceiver)
             unregisterReceiver(unlockReceiver)
             unregisterReceiver(bluetoothStateReceiver)
         } catch (e: Exception) {}

@@ -32,7 +32,8 @@ import kotlinx.coroutines.launch
 fun WatchScreen(
     connectionManager: BleConnectionManager,
     appCache: AppCache,
-    onNavigateToNotifications: () -> Unit
+    onNavigateToNotifications: () -> Unit,
+    onNavigateToPermissions: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -60,7 +61,7 @@ fun WatchScreen(
     val userAge by appCache.userAge.collectAsState(initial = 25)
     val userIsMale by appCache.userIsMale.collectAsState(initial = true)
     
-    val voiceAssistantEnabled by appCache.voiceAssistantEnabled.collectAsState(initial = false)
+
     val notificationMirrorEnabled by appCache.notificationMirrorEnabled.collectAsState(initial = true)
     val musicMirrorEnabled by appCache.musicMirrorEnabled.collectAsState(initial = true)
     val allowedPackages by appCache.allowedNotificationPackages.collectAsState(initial = emptySet())
@@ -143,24 +144,17 @@ fun WatchScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Voice Assistant Toggle
+
+
+        // Permissions Page
         FeatureCard(
-            icon = Icons.Default.Hearing,
-            title = "Voice Assistant",
-            subtitle = if (voiceAssistantEnabled) "Tap watch button to trigger phone assistant" else "Feature disabled",
-            accent = if (voiceAssistantEnabled) MaterialTheme.colorScheme.primary else Color.Gray,
-            trailing = {
-                Switch(
-                    checked = voiceAssistantEnabled,
-                    onCheckedChange = { scope.launch { appCache.setVoiceAssistantEnabled(it) } },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.primary,
-                        checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                    )
-                )
-            }
+            icon = Icons.Default.Security,
+            title = "Permissions",
+            subtitle = "Manage app permissions",
+            accent = MaterialTheme.colorScheme.primary,
+            onClick = { onNavigateToPermissions() }
         )
-        
+
         Spacer(modifier = Modifier.height(16.dp))
 
         // ═══ SECTION: User Info ═══
