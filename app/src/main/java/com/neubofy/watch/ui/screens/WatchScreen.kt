@@ -61,8 +61,12 @@ fun WatchScreen(
     val userIsMale by appCache.userIsMale.collectAsState(initial = true)
     
     val voiceAssistantEnabled by appCache.voiceAssistantEnabled.collectAsState(initial = false)
+    val notificationMirrorEnabled by appCache.notificationMirrorEnabled.collectAsState(initial = true)
+    val musicMirrorEnabled by appCache.musicMirrorEnabled.collectAsState(initial = true)
+    val allowedPackages by appCache.allowedNotificationPackages.collectAsState(initial = emptySet())
 
     var showUserInfoDialog by remember { mutableStateOf(false) }
+    var showRevokePermissionDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -86,43 +90,56 @@ fun WatchScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // ═══ Notification Access Card ═══
-        if (!hasNotificationAccess) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp).fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Enable Watch Features", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                        Text("Notification access is required for song info and app alerts", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
         // ═══ SECTION: App Features ═══
         SectionLabel(title = "App Features")
 
-        // Notification Settings
+        // Unified Notification & Media Sync Toggle Card
         FeatureCard(
-            icon = Icons.Default.Notifications,
-            title = "Notification Manager",
-            subtitle = "Choose which apps send alerts to watch",
-            accent = Color(0xFF4CAF50),
-            onClick = onNavigateToNotifications
+            icon = Icons.Default.NotificationsActive,
+            title = "Notification & Media Sync",
+            subtitle = if (!notificationMirrorEnabled) "Disabled (Saves battery & memory)"
+            else if (allowedPackages.isEmpty()) "ON • 0 apps selected (Tap to pick apps)"
+            else "ON • ${allowedPackages.size} selected app(s) (Tap to manage)",
+            accent = if (notificationMirrorEnabled) Color(0xFF4CAF50) else Color.Gray,
+            onClick = {
+                if (notificationMirrorEnabled) {
+                    onNavigateToNotifications()
+                } else {
+                    scope.launch {
+                        appCache.setNotificationMirrorEnabled(true)
+                        appCache.setMusicMirrorEnabled(true)
+                    }
+                    if (!hasNotificationAccess) {
+                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    }
+                    onNavigateToNotifications()
+                }
+            },
+            trailing = {
+                Switch(
+                    checked = notificationMirrorEnabled,
+                    onCheckedChange = { enable ->
+                        scope.launch {
+                            appCache.setNotificationMirrorEnabled(enable)
+                            appCache.setMusicMirrorEnabled(enable)
+                        }
+                        if (enable) {
+                            if (!hasNotificationAccess) {
+                                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            }
+                            onNavigateToNotifications()
+                        } else {
+                            if (hasNotificationAccess) {
+                                showRevokePermissionDialog = true
+                            }
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color(0xFF4CAF50),
+                        checkedTrackColor = Color(0xFF4CAF50).copy(alpha = 0.4f)
+                    )
+                )
+            }
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -182,6 +199,26 @@ fun WatchScreen(
         }
 
         Spacer(modifier = Modifier.height(80.dp))
+    }
+
+    // ═══ Revoke Permission Hint Dialog ═══
+    if (showRevokePermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showRevokePermissionDialog = false },
+            title = { Text("Save Phone Battery") },
+            text = {
+                Text("Notification & Media Sync is turned off. To maximize phone battery life, you can also turn off Notification Access permission for NF Watch in System Settings.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showRevokePermissionDialog = false
+                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }) { Text("Open Settings to Turn Off") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRevokePermissionDialog = false }) { Text("Dismiss") }
+            }
+        )
     }
 
     // ═══ User Info Dialog ═══

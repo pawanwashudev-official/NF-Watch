@@ -279,7 +279,7 @@ fun PermissionsScreen(
                             fontSize = 13.sp
                         )
                         Text(
-                            "❌ No Internet • ✅ Only Audio on Demand",
+                            "🔒 Local Device Storage • ✅ Audio on Demand Only",
                             fontSize = 12.sp,
                             color = Color(0xFF88AA88)
                         )

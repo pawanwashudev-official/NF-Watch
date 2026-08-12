@@ -559,14 +559,16 @@ fun SettingsScreen(
 
             // Privacy
             Spacer(modifier = Modifier.height(20.dp))
+            // Privacy
+            Spacer(modifier = Modifier.height(20.dp))
             SettingSectionTitle("Privacy")
             GlassSettingsCard {
                 Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("100% Offline", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
-                        Text("No internet permission • No cloud sync", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Private & Local", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
+                        Text("Local Health Connect storage • No third-party tracking", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
@@ -584,12 +586,81 @@ fun SettingsScreen(
 
             // About
             SettingSectionTitle("About")
+            var isCheckingRelease by remember { mutableStateOf(false) }
+            var isCheckingBeta by remember { mutableStateOf(false) }
             GlassSettingsCard {
                 SettingRow(Icons.Default.Info, "App", "NF Watch v1.0.0")
                 HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(Icons.Default.Person, "Developer", "Pawan Washudev")
                 HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(Icons.Default.Storage, "Storage", "Health Connect")
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
+                
+                // Latest Production Release Check Card
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !isCheckingRelease && !isCheckingBeta) {
+                            isCheckingRelease = true
+                            com.neubofy.watch.utils.UpdateManager.checkForUpdates(
+                                context = context,
+                                silent = false,
+                                isBeta = false,
+                                onCheckComplete = { isCheckingRelease = false }
+                            )
+                        }
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text("Check for Latest Release", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                            Text("Keep NF Watch at its best (Official Release)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (isCheckingRelease) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
+                    } else {
+                        Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
+
+                // Pre-Release / Beta Build Check Card
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !isCheckingRelease && !isCheckingBeta) {
+                            isCheckingBeta = true
+                            com.neubofy.watch.utils.UpdateManager.checkForUpdates(
+                                context = context,
+                                silent = false,
+                                isBeta = true,
+                                onCheckComplete = { isCheckingBeta = false }
+                            )
+                        }
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.BugReport, null, tint = Color(0xFFFF9800), modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text("Check for Pre-Release / Beta", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+                            Text("Get early access features and test builds", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (isCheckingBeta) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color(0xFFFF9800))
+                    } else {
+                        Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))

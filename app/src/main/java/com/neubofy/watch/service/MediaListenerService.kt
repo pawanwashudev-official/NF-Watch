@@ -9,6 +9,8 @@ import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 
 /**
  * NotificationListenerService that listens for active media sessions.
@@ -92,40 +94,52 @@ class MediaListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
-        val pkg = sbn.packageName
-        
-        // Ignore system, ongoing, or media notifications for standard watch alerts
-        if (sbn.isOngoing || pkg == "android" || pkg.contains("systemui") || 
-            sbn.notification.extras.containsKey(android.app.Notification.EXTRA_MEDIA_SESSION)) {
-            return
-        }
+        val appCache = com.neubofy.watch.data.AppCache(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            val enabled = appCache.notificationMirrorEnabled.firstOrNull() ?: true
+            if (!enabled) return@launch
 
-        val title = sbn.notification.extras.getString(android.app.Notification.EXTRA_TITLE) ?: ""
-        var text = sbn.notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString() ?: ""
-        if (text.isBlank()) {
-            text = sbn.notification.extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
-        }
+            val allowedPackages = appCache.allowedNotificationPackages.firstOrNull() ?: emptySet()
+            val pkg = sbn.packageName
 
-        if (title.isNotBlank() || text.isNotBlank()) {
-            val displayTitle = if (title.isNotBlank()) title else "Notification"
-            
-            val appType = when {
-                pkg.contains("dialer") || pkg.contains("telecom") -> 0 // Call
-                pkg.contains("mms") || pkg.contains("sms") || pkg.contains("messaging") -> 1 // SMS
-                pkg.contains("tencent.mm") -> 2 // WeChat
-                pkg.contains("tencent.mobileqq") -> 3 // QQ
-                pkg.contains("facebook") -> 4 // Facebook
-                pkg.contains("twitter") -> 5 // Twitter
-                pkg.contains("instagram") -> 6 // Instagram
-                pkg.contains("skype") -> 7 // Skype
-                pkg.contains("whatsapp") -> 8 // WhatsApp
-                pkg.contains("line") -> 9 // Line
-                pkg.contains("kakao") -> 10 // KakaoTalk
-                else -> 11 // Other
+            // Strictly forward notifications ONLY for apps explicitly selected by user
+            if (!allowedPackages.contains(pkg)) {
+                return@launch
             }
-            
-            // Send to BleConnectionManager
-            connectionManagerRef?.sendNotification(appType, displayTitle, text)
+
+            // Ignore system, ongoing, or media notifications for standard watch alerts
+            if (sbn.isOngoing || pkg == "android" || pkg.contains("systemui") || 
+                sbn.notification.extras.containsKey(android.app.Notification.EXTRA_MEDIA_SESSION)) {
+                return@launch
+            }
+
+            val title = sbn.notification.extras.getString(android.app.Notification.EXTRA_TITLE) ?: ""
+            var text = sbn.notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString() ?: ""
+            if (text.isBlank()) {
+                text = sbn.notification.extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
+            }
+
+            if (title.isNotBlank() || text.isNotBlank()) {
+                val displayTitle = if (title.isNotBlank()) title else "Notification"
+                
+                val appType = when {
+                    pkg.contains("dialer") || pkg.contains("telecom") -> 0 // Call
+                    pkg.contains("mms") || pkg.contains("sms") || pkg.contains("messaging") -> 1 // SMS
+                    pkg.contains("tencent.mm") -> 2 // WeChat
+                    pkg.contains("tencent.mobileqq") -> 3 // QQ
+                    pkg.contains("facebook") -> 4 // Facebook
+                    pkg.contains("twitter") -> 5 // Twitter
+                    pkg.contains("instagram") -> 6 // Instagram
+                    pkg.contains("skype") -> 7 // Skype
+                    pkg.contains("whatsapp") -> 8 // WhatsApp
+                    pkg.contains("line") -> 9 // Line
+                    pkg.contains("kakao") -> 10 // KakaoTalk
+                    else -> 11 // Other
+                }
+                
+                // Send to BleConnectionManager
+                connectionManagerRef?.sendNotification(appType, displayTitle, text)
+            }
         }
     }
 
@@ -172,26 +186,38 @@ class MediaListenerService : NotificationListenerService() {
 
     private fun handleMetadataChange(metadata: MediaMetadata?) {
         if (metadata == null) return
-        val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            ?: metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
-        val track = metadata.getString(MediaMetadata.METADATA_KEY_TITLE) ?: ""
+        val appCache = com.neubofy.watch.data.AppCache(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            val enabled = appCache.musicMirrorEnabled.firstOrNull() ?: true
+            if (!enabled) return@launch
 
-        // Only send if changed (avoid spamming the BLE link)
-        if (artist != lastArtist || track != lastTrack) {
-            lastArtist = artist
-            lastTrack = track
-            Log.d(TAG, "Music changed: $artist - $track")
-            connectionManagerRef?.sendMusicInfo(artist, track)
+            val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                ?: metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
+            val track = metadata.getString(MediaMetadata.METADATA_KEY_TITLE) ?: ""
+
+            // Only send if changed (avoid spamming the BLE link)
+            if (artist != lastArtist || track != lastTrack) {
+                lastArtist = artist
+                lastTrack = track
+                Log.d(TAG, "Music changed: $artist - $track")
+                connectionManagerRef?.sendMusicInfo(artist, track)
+            }
         }
     }
 
     private fun handlePlaybackState(state: PlaybackState?) {
         if (state == null) return
-        val isPlaying = state.state == PlaybackState.STATE_PLAYING
-        if (isPlaying != lastIsPlaying) {
-            lastIsPlaying = isPlaying
-            Log.d(TAG, "Playback state: ${if (isPlaying) "PLAYING" else "PAUSED"}")
-            connectionManagerRef?.sendMusicState(isPlaying)
+        val appCache = com.neubofy.watch.data.AppCache(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            val enabled = appCache.musicMirrorEnabled.firstOrNull() ?: true
+            if (!enabled) return@launch
+
+            val isPlaying = state.state == PlaybackState.STATE_PLAYING
+            if (isPlaying != lastIsPlaying) {
+                lastIsPlaying = isPlaying
+                Log.d(TAG, "Playback state: ${if (isPlaying) "PLAYING" else "PAUSED"}")
+                connectionManagerRef?.sendMusicState(isPlaying)
+            }
         }
     }
 }

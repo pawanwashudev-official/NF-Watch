@@ -28,6 +28,9 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
+        val buildTimestamp = System.currentTimeMillis()
+        buildConfigField("Long", "BUILD_TIMESTAMP", "${buildTimestamp}L")
+
         setProperty("archivesBaseName", "NFWatch-v${versionName}")
     }
 
@@ -65,7 +68,8 @@ android {
     applicationVariants.all {
         outputs.all {
             val output = this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            output?.outputFileName = "NFWatch-v${versionName}-${buildType.name}.apk"
+            val timestamp = defaultConfig.buildConfigFields["BUILD_TIMESTAMP"]?.value?.replace("L", "") ?: ""
+            output?.outputFileName = "NFWatch-v${versionName}-${timestamp}-${buildType.name}.apk"
         }
     }
 
@@ -118,6 +122,9 @@ dependencies {
 
     // WorkManager - Periodic background tasks
     implementation(libs.androidx.work.runtime.ktx)
+
+    // App Updater
+    implementation("io.github.azhon:appupdate:4.3.6")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

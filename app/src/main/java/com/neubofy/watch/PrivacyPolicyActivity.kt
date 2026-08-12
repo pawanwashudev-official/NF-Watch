@@ -46,9 +46,9 @@ private fun PrivacyPolicyScreen() {
             Text(
                 """NF Watch is designed with privacy as its core principle.
 
-• ALL data stays on your device. There is no cloud sync, no server, and no internet connection.
+• ALL health & activity data stays on your device inside Health Connect.
 
-• NF Watch does NOT have internet permission. It cannot send any data anywhere.
+• Internet access is used exclusively for weather sync via Open-Meteo and checking official app updates via GitHub Releases. No personal or health data is ever transmitted.
 
 • NF Watch does NOT access your microphone. The microphone permission is explicitly blocked.
 
