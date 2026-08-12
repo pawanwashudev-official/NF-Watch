@@ -143,34 +143,6 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Background Sync
-            SettingSectionTitle("Background Synchronization")
-            val backgroundSyncEnabled by appCache.backgroundSyncEnabled.collectAsState(initial = true)
-            
-            GlassSettingsCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.CloudSync, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Periodic Backup Sync", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
-                        Text("Periodically reconnects the watch in the background to sync data (uses WorkManager). Useful for battery optimization testing.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(
-                        checked = backgroundSyncEnabled,
-                        onCheckedChange = { scope.launch { appCache.setBackgroundSyncEnabled(it) } },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.primary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
             // Weather Configuration
             SettingSectionTitle("Weather")
             val weatherCity by appCache.weatherCity.collectAsState(initial = "Fetching...")

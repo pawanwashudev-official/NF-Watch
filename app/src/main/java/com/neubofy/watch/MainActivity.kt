@@ -58,16 +58,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Observe background sync setting and start/stop worker
-        lifecycleScope.launch {
-            appCache.backgroundSyncEnabled.collect { enabled ->
-                if (enabled) {
-                    com.neubofy.watch.worker.WatchSyncWorker.schedule(this@MainActivity, 60)
-                } else {
-                    com.neubofy.watch.worker.WatchSyncWorker.cancel(this@MainActivity)
-                }
-            }
-        }
 
         // Conditional Foreground Service Start
         lifecycleScope.launch {

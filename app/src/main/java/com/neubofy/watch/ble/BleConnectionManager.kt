@@ -402,6 +402,10 @@ class BleConnectionManager private constructor(private val context: Context) {
             }
             is GoBoultProtocol.ParsedData.Summary -> {
                 addLog("EVENT", "SUMMARY", null, null, null, "Summary: ${parsed.steps} steps, ${parsed.calories} kcal, ${parsed.distanceMeters}m")
+                
+                val oldSteps = _steps.value
+                val stepDelta = Math.abs(parsed.steps - oldSteps)
+                
                 _steps.value = parsed.steps
                 _distanceMeters.value = parsed.distanceMeters
                 _calories.value = parsed.calories
@@ -410,15 +414,23 @@ class BleConnectionManager private constructor(private val context: Context) {
                     appCache.updateHealthValues(steps = parsed.steps, calories = parsed.calories, distance = parsed.distanceMeters)
                 }
 
-                // Write calories and distance at least once per hour to avoid them not being recorded
-                // when periodic background sync is delayed or killed. Steps are excluded here
-                // to rely on HourlySteps chunks, but cal/dist have no history chunks.
+                // Smart Reactive Sync:
+                // Commit to DB and Health Connect only if:
+                // 1. Steps changed by at least 50
+                // 2. OR 30 minutes have passed since the last sync
                 val now = System.currentTimeMillis()
-                if (now - lastSummaryCommitTime > 60 * 60 * 1000L) {
+                if (stepDelta >= 50 || now - lastSummaryCommitTime > 30 * 60 * 1000L) {
+                    if (parsed.steps > 0) healthRepository?.insertHealthData("steps", parsed.steps.toDouble())
                     if (parsed.calories > 0) healthRepository?.insertHealthData("calories", parsed.calories.toDouble())
                     if (parsed.distanceMeters > 0) healthRepository?.insertHealthData("distance", parsed.distanceMeters.toDouble())
+                    
+                    // Trigger OS Health Connect Sync
+                    scope.launch {
+                        healthRepository?.syncTodayFromHealthConnect()
+                    }
+                    
                     lastSummaryCommitTime = now
-                    addLog("EVENT", "SUMMARY_COMMIT", null, null, null, "Hourly summary commit triggered for cal/dist")
+                    addLog("EVENT", "SMART_SYNC", null, null, null, "Triggered smart sync: delta=$stepDelta, timeMs=${now - lastSummaryCommitTime}")
                 }
             }
             is GoBoultProtocol.ParsedData.HourlySteps -> {
@@ -743,7 +755,6 @@ class BleConnectionManager private constructor(private val context: Context) {
         stopHeartbeat()
         stopPeriodicWeatherSync()
         stopAutoMeasureLoop()
-        stopPeriodicHealthCommit()
     }
 
     fun setHeartRateInterval(intervalMinutes: Int) {
@@ -946,37 +957,7 @@ class BleConnectionManager private constructor(private val context: Context) {
         heartbeatJob = null
     }
 
-    private var healthCommitJob: Job? = null
 
-    private fun startPeriodicHealthCommit() {
-        healthCommitJob?.cancel()
-        healthCommitJob = scope.launch {
-            // Give the app some time to gather initial data on connect
-            delay(60000) 
-            while (isActive && _connectionState.value == ConnectionState.CONNECTED) {
-                // Commit current summary values to DB and Health Connect
-                val currentSteps = _steps.value
-                val currentCals = _calories.value
-                val currentDist = _distanceMeters.value
-                
-                if (currentSteps > 0) healthRepository?.insertHealthData("steps", currentSteps.toDouble())
-                if (currentCals > 0) healthRepository?.insertHealthData("calories", currentCals.toDouble())
-                if (currentDist > 0) healthRepository?.insertHealthData("distance", currentDist.toDouble())
-                
-                // Smart 2-Way Sync & Cleanup for current day
-                healthRepository?.syncTodayFromHealthConnect()
-                
-                addLog("EVENT", "BACKGROUND_COMMIT", null, null, null, "Periodic hourly health sync ran")
-                
-                delay(60 * 60 * 1000L) // 1 hour
-            }
-        }
-    }
-
-    private fun stopPeriodicHealthCommit() {
-        healthCommitJob?.cancel()
-        healthCommitJob = null
-    }
 
     private fun startPeriodicWeatherSync() {
         weatherSyncJob?.cancel()
@@ -1269,7 +1250,6 @@ class BleConnectionManager private constructor(private val context: Context) {
             handler.postDelayed({ tryReadBattery(gatt) }, 300)
             handler.postDelayed({ startHeartbeat() }, 600)
             handler.postDelayed({ sendSyncCommand() }, 900) // sendSyncCommand already handles weather
-            handler.postDelayed({ startPeriodicHealthCommit() }, 1200)
             handler.postDelayed({ startPeriodicWeatherSync() }, 5000) // Start AFTER sync finishes
             return
         }
