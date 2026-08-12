@@ -31,7 +31,7 @@ android {
         val buildTimestamp = System.currentTimeMillis()
         buildConfigField("Long", "BUILD_TIMESTAMP", "${buildTimestamp}L")
 
-        setProperty("archivesBaseName", "NFWatch-v${versionName}")
+        setProperty("archivesBaseName", "Watch-v${versionName}")
     }
 
     signingConfigs {
@@ -69,7 +69,7 @@ android {
         outputs.all {
             val output = this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl
             val timestamp = defaultConfig.buildConfigFields["BUILD_TIMESTAMP"]?.value?.replace("L", "") ?: ""
-            output?.outputFileName = "NFWatch-v${versionName}-${timestamp}-${buildType.name}.apk"
+            output?.outputFileName = "Watch-v${versionName}-${timestamp}-${buildType.name}.apk"
         }
     }
 

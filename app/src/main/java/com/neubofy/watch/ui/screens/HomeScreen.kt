@@ -194,7 +194,7 @@ fun HomeScreen(
         ) {
             Column {
                 Text(
-                    "NF Watch",
+                    "Watch",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary

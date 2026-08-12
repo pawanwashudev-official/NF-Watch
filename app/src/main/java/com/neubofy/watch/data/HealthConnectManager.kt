@@ -195,7 +195,7 @@ class HealthConnectManager(private val context: Context) {
                 startZoneOffset = ZoneOffset.systemDefault().rules.getOffset(startTime),
                 endTime = endTime,
                 endZoneOffset = ZoneOffset.systemDefault().rules.getOffset(endTime),
-                title = "NF Watch Sleep",
+                title = "Watch Sleep",
                 notes = "Auto-synced from watch",
                 stages = stages,
                 metadata = androidx.health.connect.client.records.metadata.Metadata(

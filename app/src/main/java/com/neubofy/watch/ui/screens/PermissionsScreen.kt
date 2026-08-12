@@ -169,7 +169,7 @@ fun PermissionsScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                "NF Watch needs a few permissions to work.\nPrivate. Secure. Simple.",
+                "Watch needs a few permissions to work.\nPrivate. Secure. Simple.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

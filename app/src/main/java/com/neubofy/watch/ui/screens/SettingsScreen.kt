@@ -580,7 +580,7 @@ fun SettingsScreen(
             var isCheckingRelease by remember { mutableStateOf(false) }
             var isCheckingBeta by remember { mutableStateOf(false) }
             GlassSettingsCard {
-                SettingRow(Icons.Default.Info, "App", "NF Watch v1.0.0")
+                SettingRow(Icons.Default.Info, "App", "Watch v1.0.0")
                 HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
                 SettingRow(Icons.Default.Person, "Developer", "Pawan Washudev")
                 HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
@@ -609,7 +609,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("Check for Latest Release", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                            Text("Keep NF Watch at its best (Official Release)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Keep Watch at its best (Official Release)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (isCheckingRelease) {

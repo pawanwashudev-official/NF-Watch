@@ -23,7 +23,7 @@ import com.neubofy.watch.ble.ConnectionState
 import com.neubofy.watch.data.AppCache
 import com.neubofy.watch.data.HealthConnectManager
 import com.neubofy.watch.ui.screens.*
-import com.neubofy.watch.ui.theme.NFWatchTheme
+import com.neubofy.watch.ui.theme.WatchTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -95,8 +95,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiAccent by appCache.uiAccent.collectAsState(initial = "Gold")
-            NFWatchTheme(accentName = uiAccent) {
-                NFWatchApp(
+            WatchTheme(accentName = uiAccent) {
+                WatchApp(
                     bleScanner = bleScanner,
                     connectionManager = connectionManager,
                     appCache = appCache,
@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun NFWatchApp(
+fun WatchApp(
     bleScanner: BleScanner,
     connectionManager: BleConnectionManager,
     appCache: AppCache,

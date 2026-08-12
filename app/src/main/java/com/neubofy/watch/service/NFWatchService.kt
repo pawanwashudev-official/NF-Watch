@@ -218,7 +218,7 @@ class NFWatchService : Service() {
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("NF Watch")
+            .setContentTitle("Watch")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth) // Placeholder icon
             .setContentIntent(pendingIntent)

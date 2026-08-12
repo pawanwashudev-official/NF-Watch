@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NFWatch"
+rootProject.name = "Watch"
 include(":app")

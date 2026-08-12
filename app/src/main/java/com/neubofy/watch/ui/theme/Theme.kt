@@ -98,7 +98,7 @@ fun createLightScheme(accentColor: Color) = lightColorScheme(
     outline = accentColor.copy(alpha = 0.3f),
 )
 
-private val NfWatchTypography = Typography(
+private val WatchTypography = Typography(
     headlineLarge = TextStyle(
         fontWeight = FontWeight.ExtraBold,
         fontSize = 28.sp,
@@ -148,7 +148,7 @@ private val NfWatchTypography = Typography(
 )
 
 @Composable
-fun NFWatchTheme(
+fun WatchTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     accentName: String = "Gold",
     content: @Composable () -> Unit
@@ -168,7 +168,7 @@ fun NFWatchTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = NfWatchTypography,
+        typography = WatchTypography,
         content = content
     )
 }

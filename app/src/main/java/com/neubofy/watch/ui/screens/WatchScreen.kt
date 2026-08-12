@@ -201,7 +201,7 @@ fun WatchScreen(
             onDismissRequest = { showRevokePermissionDialog = false },
             title = { Text("Save Phone Battery") },
             text = {
-                Text("Notification & Media Sync is turned off. To maximize phone battery life, you can also turn off Notification Access permission for NF Watch in System Settings.")
+                Text("Notification & Media Sync is turned off. To maximize phone battery life, you can also turn off Notification Access permission for Watch in System Settings.")
             },
             confirmButton = {
                 TextButton(onClick = {
