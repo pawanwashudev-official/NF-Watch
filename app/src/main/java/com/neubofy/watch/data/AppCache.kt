@@ -193,6 +193,10 @@ class AppCache(private val context: Context) {
         context.dataStore.edit { prefs -> prefs[SYNC_TIME_ON_CONNECT] = enabled }
     }
 
+    suspend fun setWeatherCity(city: String) {
+        context.dataStore.edit { prefs -> prefs[WEATHER_CITY] = city }
+    }
+
     suspend fun updateWeather(city: String, temp: Int, icon: Int) {
         context.dataStore.edit { prefs ->
             prefs[WEATHER_CITY] = city

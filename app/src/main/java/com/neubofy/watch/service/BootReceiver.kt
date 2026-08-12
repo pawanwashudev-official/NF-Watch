@@ -14,10 +14,14 @@ class BootReceiver : BroadcastReceiver() {
             if (pairedAddress != null) {
                 Log.d("BootReceiver", "Boot completed, paired device found ($pairedAddress), starting NFWatchService")
                 val serviceIntent = Intent(context, NFWatchService::class.java).apply { action = intent.action }
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    context.startForegroundService(serviceIntent)
-                } else {
-                    context.startService(serviceIntent)
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        context.startForegroundService(serviceIntent)
+                    } else {
+                        context.startService(serviceIntent)
+                    }
+                } catch (e: Exception) {
+                    Log.e("BootReceiver", "Failed to start service on boot (Android 12+ background restriction): ${e.message}")
                 }
             } else {
                 Log.d("BootReceiver", "Boot completed, no paired device, skipping service start")

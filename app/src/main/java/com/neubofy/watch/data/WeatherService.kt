@@ -51,9 +51,12 @@ class WeatherService(private val context: Context) {
     /**
      * Fetch real weather. Returns cached data if too recent. Returns null only on total failure.
      */
-    suspend fun fetchWeather(forceRefresh: Boolean = false): WeatherData? {
+    suspend fun fetchWeather(forceRefresh: Boolean = false, manualCity: String? = null): WeatherData? {
         val cached = lastFetch
-        if (!forceRefresh && cached != null &&
+        // If manualCity changed from what we have cached, we must force refresh.
+        val cityChanged = manualCity != null && manualCity != "Fetching..." && cached != null && !cached.city.equals(manualCity, ignoreCase = true)
+        
+        if (!forceRefresh && !cityChanged && cached != null &&
             (System.currentTimeMillis() - cached.fetchTimeMs) < MIN_FETCH_INTERVAL_MS) {
             Log.d(TAG, "Returning cached weather (${cached.city}: ${cached.currentTemp}°C)")
             return cached
@@ -61,8 +64,13 @@ class WeatherService(private val context: Context) {
 
         return withContext(Dispatchers.IO) {
             try {
-                // Step 1: Get location (GPS → Network → IP fallback)
-                val geo = getLocation()
+                // Step 1: Get location (Manual -> GPS -> Network -> IP)
+                val geo = if (manualCity != null && manualCity != "Fetching...") {
+                    getManualLocation(manualCity) ?: getLocation()
+                } else {
+                    getLocation()
+                }
+                
                 if (geo == null) {
                     Log.e(TAG, "Could not determine location at all")
                     return@withContext cached
@@ -132,6 +140,33 @@ class WeatherService(private val context: Context) {
         // Fallback: IP-based geolocation (no permission needed, just internet)
         Log.d(TAG, "No device location, trying IP geolocation...")
         return getIpLocation()
+    }
+
+    /**
+     * Use Open-Meteo Geocoding API to resolve manual city name or PIN code.
+     */
+    private fun getManualLocation(query: String): GeoLocation? {
+        try {
+            val encodedQuery = java.net.URLEncoder.encode(query, "UTF-8")
+            val url = "https://geocoding-api.open-meteo.com/v1/search?name=$encodedQuery&count=1&language=en&format=json"
+            Log.d(TAG, "Geocoding query: $url")
+            val response = URL(url).readText()
+            val json = JSONObject(response)
+            if (json.has("results")) {
+                val results = json.getJSONArray("results")
+                if (results.length() > 0) {
+                    val first = results.getJSONObject(0)
+                    val lat = first.getDouble("latitude")
+                    val lon = first.getDouble("longitude")
+                    val name = first.optString("name", query)
+                    Log.d(TAG, "Resolved manual city: $name ($lat, $lon)")
+                    return GeoLocation(lat, lon, name)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to resolve manual city '$query': ${e.message}")
+        }
+        return null
     }
 
     @SuppressLint("MissingPermission")

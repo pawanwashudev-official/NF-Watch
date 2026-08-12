@@ -57,16 +57,21 @@ class NFWatchService : Service() {
                 val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
                 when (state) {
                     BluetoothAdapter.STATE_ON -> {
-                        Log.d(TAG, "Bluetooth turned ON, attempting priority reconnect")
-                        // Immediate priority reconnect burst
+                        Log.d(TAG, "Bluetooth turned ON, allowing passive auto-reconnect")
+                        // Passive reconnect (autoConnect = true), no battery drain polling
                         serviceScope.launch {
-                            reconnectIfPaired(isPriority = true, force = true)
+                            reconnectIfPaired(isPriority = false, force = true)
                         }
                     }
                     BluetoothAdapter.STATE_OFF -> {
-                        Log.d(TAG, "Bluetooth turned OFF")
-                        // Inform manager, but let the GATT callback decide if we are truly disconnected
+                        Log.d(TAG, "Bluetooth turned OFF. Attempting to maintain BLE-only connection...")
                         connectionManager.onBluetoothOff()
+                        // Wait for OS to settle and kill previous GATT, then recreate the connection listener
+                        serviceScope.launch {
+                            delay(3000)
+                            Log.d(TAG, "Recreating BLE connection listener while BT toggle is OFF")
+                            reconnectIfPaired(isPriority = false, force = true)
+                        }
                     }
                 }
             }
@@ -167,7 +172,7 @@ class NFWatchService : Service() {
             val state = connectionManager.connectionState.value
             if (address != null && (force || state == ConnectionState.DISCONNECTED)) {
                 val adapter = BluetoothAdapter.getDefaultAdapter()
-                if (adapter == null || !adapter.isEnabled) {
+                if (adapter == null) {
                     return@launch
                 }
 
@@ -181,15 +186,6 @@ class NFWatchService : Service() {
                     try {
                         Log.d(TAG, "Reconnecting (priority=$isPriority) to $address")
                         connectionManager.reconnect(address, isPriority = isPriority)
-                        
-                        // If priority, fallback to autoConnect=true after 15 seconds to save battery
-                        if (isPriority) {
-                            kotlinx.coroutines.delay(15000)
-                            if (connectionManager.connectionState.value == ConnectionState.CONNECTING) {
-                                Log.d(TAG, "Priority window expired, falling back to passive autoConnect")
-                                connectionManager.reconnect(address, isPriority = false)
-                            }
-                        }
                     } catch (e: Exception) {
                         Log.e(TAG, "Auto-reconnect failed: ${e.message}")
                     }

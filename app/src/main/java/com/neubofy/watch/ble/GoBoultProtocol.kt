@@ -25,15 +25,23 @@ object GoBoultProtocol {
     // Helper functions for common outgoing commands
     fun getSyncTimeCmd(): ByteArray {
         val now = System.currentTimeMillis()
-        val localOffset = java.util.TimeZone.getDefault().getOffset(now)
-        // System is in local time. GMT+8 watch timestamp expects the local time value to be treated as if it were in GMT+8.
-        val timeSeconds = ((now + localOffset - (8 * 3600 * 1000L)) / 1000L).toInt()
+        val localOffsetMs = java.util.TimeZone.getDefault().getOffset(now)
+        val offsetHours = (localOffsetMs / (3600 * 1000)).toByte()
+        
+        // The watch expects the timestamp to be shifted such that it aligns with the timezone sent.
+        // If we send the local timezone offset, we need to shift the epoch to match it relative to UTC.
+        // Actually, most Moyoung watches expect the timestamp to be (UTC time + localOffset - (offsetHours * 3600))
+        // Since offsetHours is exactly localOffset / 3600, this just cancels out.
+        // The watch firmware internally does: display_time = timestamp + (timezone_offset * 3600)
+        // Therefore, we just need to send the standard UTC epoch seconds!
+        val timeSeconds = (now / 1000L).toInt()
+        
         val payload = byteArrayOf(
             (timeSeconds shr 24).toByte(),
             (timeSeconds shr 16).toByte(),
             (timeSeconds shr 8).toByte(),
             (timeSeconds).toByte(),
-            8 // Hardcoded GMT+8 timezone for watch internally
+            offsetHours // Dynamic local timezone offset
         )
         return MoyoungPacketManager.buildPacket(MoyoungPacketManager.CMD_SYNC_TIME, payload)
     }

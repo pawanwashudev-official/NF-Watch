@@ -107,38 +107,7 @@ fun SettingsScreen(
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
 
-                // Weather sync interval
-                Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Cloud, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text("Weather Sync Interval", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
-                            Text("Push weather to watch every $weatherSyncHours hours", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(1, 3, 6, 12).forEach { hours ->
-                            FilterChip(
-                                selected = weatherSyncHours == hours,
-                                onClick = { scope.launch { appCache.setWeatherSyncHours(hours) } },
-                                label = { Text("${hours}h", fontSize = 12.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                                    selectedLabelColor = MaterialTheme.colorScheme.primary,
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            )
-                        }
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -165,9 +134,53 @@ fun SettingsScreen(
                         }
                     }
                     
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    var editingCity by remember { mutableStateOf(false) }
+                    var tempCityName by remember(weatherCity) { mutableStateOf(if (weatherCity == "Fetching...") "" else weatherCity) }
+
+                    if (editingCity) {
+                        OutlinedTextField(
+                            value = tempCityName,
+                            onValueChange = { tempCityName = it },
+                            label = { Text("City or PIN Code") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            trailingIcon = {
+                                IconButton(onClick = {
+                                    scope.launch {
+                                        if (tempCityName.isNotBlank()) {
+                                            appCache.setWeatherCity(tempCityName.trim())
+                                        }
+                                        editingCity = false
+                                        // Trigger a sync right after saving
+                                        connectionManager.sendWeatherUpdate()
+                                    }
+                                }) {
+                                    Icon(Icons.Default.Check, "Save City")
+                                }
+                            }
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "Location: ${if (weatherCity == "Fetching...") "Auto (GPS/IP)" else weatherCity}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            TextButton(onClick = { editingCity = true }) {
+                                Text("Change")
+                            }
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "Weather is automatically fetched using your device's location via Open-Meteo (free, no API key). Updated on every watch connect and when the watch requests it.",
+                        "Weather is fetched via Open-Meteo (free, no API key). You can manually enter a city/PIN code or leave it blank to use auto-location. Syncs only when the watch requests it to save battery.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )

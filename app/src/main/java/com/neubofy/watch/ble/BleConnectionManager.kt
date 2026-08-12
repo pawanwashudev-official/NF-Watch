@@ -149,7 +149,6 @@ class BleConnectionManager private constructor(private val context: Context) {
     private var pendingNotifications = mutableListOf<BluetoothGattCharacteristic>()
     private var notificationIndex = 0
     private var heartbeatJob: Job? = null
-    private var weatherSyncJob: Job? = null
 
     private var lastHrSyncTime = 0L
     private var lastHrValue = 0
@@ -753,7 +752,6 @@ class BleConnectionManager private constructor(private val context: Context) {
 
     private fun stopAllBackgroundWork() {
         stopHeartbeat()
-        stopPeriodicWeatherSync()
         stopAutoMeasureLoop()
     }
 
@@ -816,8 +814,9 @@ class BleConnectionManager private constructor(private val context: Context) {
                     finalCity = city
                     addLog("EVENT", "WEATHER", null, null, null, "Using manual weather: $finalCity ${finalTemp}°C")
                 } else {
-                    // Fetch real weather from Open-Meteo using device location
-                    val weather = weatherService.fetchWeather()
+                    // Fetch real weather from Open-Meteo using device location or manual city
+                    val configuredCity = appCache.weatherCity.firstOrNull()
+                    val weather = weatherService.fetchWeather(manualCity = configuredCity)
                     if (weather != null) {
                         finalIcon = weather.moyoungIcon
                         finalTemp = weather.currentTemp
@@ -959,43 +958,7 @@ class BleConnectionManager private constructor(private val context: Context) {
 
 
 
-    private fun startPeriodicWeatherSync() {
-        weatherSyncJob?.cancel()
-        weatherSyncJob = scope.launch {
-            appCache.weatherSyncHours.collectLatest { hours ->
-                if (hours > 0) {
-                    val delayMillis = hours * 60 * 60 * 1000L
-                    
-                    // Trigger once immediately when interval starts/changes
-                    if (_connectionState.value == ConnectionState.CONNECTED) {
-                        try {
-                            sendWeatherUpdate()
-                            addLog("EVENT", "WEATHER_AUTO", null, null, null, "Periodic auto-sync triggered (initial/change): ${hours}h")
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Initial periodic weather sync failed", e)
-                        }
-                    }
 
-                    while (isActive && _connectionState.value == ConnectionState.CONNECTED) {
-                        delay(delayMillis)
-                        if (_connectionState.value == ConnectionState.CONNECTED) {
-                            try {
-                                sendWeatherUpdate()
-                                addLog("EVENT", "WEATHER_AUTO", null, null, null, "Periodic auto-sync ran for interval: ${hours}h")
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Periodic weather sync failed", e)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun stopPeriodicWeatherSync() {
-        weatherSyncJob?.cancel()
-        weatherSyncJob = null
-    }
 
     // ── Independent Auto-Measure Jobs (reactive, not polling) ──
     private val autoMeasureJobs = mutableMapOf<String, Job>()
@@ -1191,7 +1154,8 @@ class BleConnectionManager private constructor(private val context: Context) {
 
                 // 11. Weather (fetch real data and push to watch)
                 try {
-                    val weather = weatherService.fetchWeather()
+                    val configuredCity = appCache.weatherCity.firstOrNull()
+                    val weather = weatherService.fetchWeather(manualCity = configuredCity)
                     if (weather != null) {
                         appCache.updateWeather(weather.city, weather.currentTemp, weather.moyoungIcon)
                         val p1 = GoBoultProtocol.getWeatherCmd(weather.moyoungIcon, weather.currentTemp, weather.minTemp, weather.maxTemp, weather.city)
@@ -1250,7 +1214,6 @@ class BleConnectionManager private constructor(private val context: Context) {
             handler.postDelayed({ tryReadBattery(gatt) }, 300)
             handler.postDelayed({ startHeartbeat() }, 600)
             handler.postDelayed({ sendSyncCommand() }, 900) // sendSyncCommand already handles weather
-            handler.postDelayed({ startPeriodicWeatherSync() }, 5000) // Start AFTER sync finishes
             return
         }
         val c = pendingNotifications[notificationIndex++]
