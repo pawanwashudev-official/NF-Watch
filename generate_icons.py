@@ -2,7 +2,7 @@ import os
 from PIL import Image, ImageDraw
 
 source_image_path = r"C:\Users\Pawan Kumar\.gemini\antigravity\brain\816f88ac-6aa7-464f-a110-b0a83f6434bd\premium_watch_icon_1771658973289.png"
-res_dir = r"d:\My project\my app\NF watch\app\src\main\res"
+res_dir = r"d:\My project\my app\Watch\app\src\main\res"
 
 sizes = {
     "mdpi": 48,

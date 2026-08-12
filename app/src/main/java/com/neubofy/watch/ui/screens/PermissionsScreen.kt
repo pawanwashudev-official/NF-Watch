@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
 import com.neubofy.watch.data.HealthConnectManager
+import com.neubofy.watch.service.MediaListenerService
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,22 +49,24 @@ fun PermissionsScreen(
         mutableStateOf(healthConnectManager.isAvailable())
     }
     var healthConnectGranted by remember { mutableStateOf(false) }
-    var microphoneGranted by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        )
-    }
+
     var dndAccessGranted by remember {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         mutableStateOf(nm.isNotificationPolicyAccessGranted)
     }
-    var drawOverlaysGranted by remember {
-        mutableStateOf(
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                android.provider.Settings.canDrawOverlays(context)
-            } else true
-        )
+    var notificationListenerGranted by remember {
+        mutableStateOf(MediaListenerService.isNotificationAccessGranted(context))
     }
+    var batteryOptimizationIgnored by remember {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        mutableStateOf(pm.isIgnoringBatteryOptimizations(context.packageName))
+    }
+    var deviceAdminGranted by remember {
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+        val componentName = android.content.ComponentName(context, com.neubofy.watch.service.AdminReceiver::class.java)
+        mutableStateOf(dpm.isAdminActive(componentName))
+    }
+
 
     val permScope = rememberCoroutineScope()
 
@@ -73,12 +76,15 @@ fun PermissionsScreen(
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 bluetoothGranted = hasBluetoothPermissions(context)
-                microphoneGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                 val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
                 dndAccessGranted = nm.isNotificationPolicyAccessGranted
-                drawOverlaysGranted = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                    android.provider.Settings.canDrawOverlays(context)
-                } else true
+                notificationListenerGranted = com.neubofy.watch.service.MediaListenerService.isNotificationAccessGranted(context)
+                val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                batteryOptimizationIgnored = pm.isIgnoringBatteryOptimizations(context.packageName)
+                val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+                val componentName = android.content.ComponentName(context, com.neubofy.watch.service.AdminReceiver::class.java)
+                deviceAdminGranted = dpm.isAdminActive(componentName)
+
                 permScope.launch {
                     if (healthConnectAvailable) {
                         healthConnectGranted = healthConnectManager.hasAllPermissions()
@@ -110,11 +116,7 @@ fun PermissionsScreen(
         healthConnectGranted = permissions.values.all { it }
     }
 
-    val microphoneLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        microphoneGranted = granted
-    }
+
 
     // Health Connect specific permission launcher  
     val healthPermissionLauncher = rememberLauncherForActivityResult(
@@ -123,7 +125,7 @@ fun PermissionsScreen(
         healthConnectGranted = granted.containsAll(HealthConnectManager.PERMISSIONS)
     }
 
-    val allGranted = bluetoothGranted && microphoneGranted && dndAccessGranted && (healthConnectGranted || !healthConnectAvailable)
+    val allGranted = bluetoothGranted && dndAccessGranted && notificationListenerGranted && batteryOptimizationIgnored && deviceAdminGranted && (healthConnectGranted || !healthConnectAvailable)
 
     Scaffold(
         bottomBar = {
@@ -167,7 +169,7 @@ fun PermissionsScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                "NF Watch needs a few permissions to work.\nPrivate. Secure. Simple.",
+                "Watch needs a few permissions to work.\nPrivate. Secure. Simple.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -224,18 +226,7 @@ fun PermissionsScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Microphone Permission (for Voice Recorder)
-            PermissionCard(
-                icon = Icons.Default.Mic,
-                title = "Microphone",
-                description = "Required for starting voice recordings from your watch.",
-                isGranted = microphoneGranted,
-                onRequest = {
-                    microphoneLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                }
-            )
 
-            Spacer(modifier = Modifier.height(12.dp))
 
             // DND Policy Access (for bi-directional DND sync)
             PermissionCard(
@@ -245,6 +236,54 @@ fun PermissionsScreen(
                 isGranted = dndAccessGranted,
                 onRequest = {
                     val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                    context.startActivity(intent)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Notification Access
+            PermissionCard(
+                icon = Icons.Default.NotificationsActive,
+                title = "Notification Mirroring",
+                description = "Required to send app notifications and music controls to your watch.",
+                isGranted = notificationListenerGranted,
+                onRequest = {
+                    val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                    context.startActivity(intent)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Device Admin
+            PermissionCard(
+                icon = Icons.Default.Lock,
+                title = "Device Administrator",
+                description = "Required to instantly lock the phone remotely via Find Phone or the Camera Button.",
+                isGranted = deviceAdminGranted,
+                onRequest = {
+                    val componentName = android.content.ComponentName(context, com.neubofy.watch.service.AdminReceiver::class.java)
+                    val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                        putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, componentName)
+                        putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Required to remotely lock the device from the watch.")
+                    }
+                    context.startActivity(intent)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Battery Optimization
+            PermissionCard(
+                icon = Icons.Default.BatteryChargingFull,
+                title = "Run in Background",
+                description = "Required to keep the watch connected when the app is closed.",
+                isGranted = batteryOptimizationIgnored,
+                onRequest = {
+                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
                     context.startActivity(intent)
                 }
             )
@@ -279,7 +318,7 @@ fun PermissionsScreen(
                             fontSize = 13.sp
                         )
                         Text(
-                            "🔒 Local Device Storage • ✅ Audio on Demand Only",
+                            "🔒 Local Device Storage • ✅ No Microphone or Camera Access",
                             fontSize = 12.sp,
                             color = Color(0xFF88AA88)
                         )

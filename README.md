@@ -1,15 +1,19 @@
-# ⌚ NF Watch — Premium Da Fit Companion
+# ⌚ Watch — Premium Da Fit Companion
 
 ![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=android&logoColor=white)
 
-**NF Watch** is a state-of-the-art, open-source Android companion application designed specifically for devices using the **Moyoung (Da Fit) protocol**. This includes popular brands like GoBoult, Drift, Colmi, Fire-Boltt, and many other Da Fit-skinned wearables.
+> A sleek, privacy-focused open-source Android client for Moyoung/Da Fit smartwatches.
+
+<br/>
+
+**Watch** is a state-of-the-art, open-source Android companion application designed specifically for devices using the **Moyoung (Da Fit) protocol**. This includes popular brands like GoBoult, Drift, Colmi, Fire-Boltt, and many other Da Fit-skinned wearables.
 
 It is built for power users, prioritizing **Zero-Touch Connectivity**, **Extreme Anti-Theft Security**, and **100% Offline Privacy**.
 
 ## 🎯 Compatibility
-NF Watch is compatible with any smartwatch that traditionally connects via the **Da Fit** app or its localized variants. By using the raw Moyoung protocol, it provides a faster, more reliable, and private alternative to standard companion apps.
+Watch is compatible with any smartwatch that traditionally connects via the **Da Fit** app or its localized variants. By using the raw Moyoung protocol, it provides a faster, more reliable, and private alternative to standard companion apps.
 
 ## 🚀 Key Features
 

@@ -178,7 +178,7 @@ object UpdateManager {
             .setPositiveButton("Update") { _, _ ->
                 val manager = DownloadManager.Builder(context).apply {
                     apkUrl(url)
-                    apkName("NFWatch-v$version.apk")
+                    apkName("Watch-v$version.apk")
                     smallIcon(R.mipmap.ic_launcher)
                     apkVersionName(version)
                     apkDescription(notes)

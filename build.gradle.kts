@@ -1,4 +1,4 @@
-// Top-level build file for NF Watch
+// Top-level build file for Watch
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false

@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import android.util.Log
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
@@ -32,6 +34,7 @@ class HealthRepository(
     private val appCache: com.neubofy.watch.data.AppCache
 ) {
     private val repositoryScope = CoroutineScope(Dispatchers.IO)
+    private val writeMutex = Mutex()
 
     // --- Cache access (for instant display) ---
     fun getLatestRecord(type: String): Flow<HealthRecord?> = healthDao.getLatestRecordByType(type)
@@ -51,7 +54,8 @@ class HealthRepository(
         isIncremental: Boolean = false
     ) {
         repositoryScope.launch {
-            val time = Instant.ofEpochMilli(timestamp)
+            writeMutex.withLock {
+                val time = Instant.ofEpochMilli(timestamp)
             val isDailyType = type in listOf("sleep", "steps", "calories", "distance")
             val zone = ZoneId.systemDefault()
 
@@ -232,6 +236,7 @@ class HealthRepository(
                 healthDao.insert(record)
             }
             healthDao.pruneOldRecords(type, 200)
+            }
         }
     }
 
@@ -246,7 +251,8 @@ class HealthRepository(
     ) {
         if (points.isEmpty()) return
         repositoryScope.launch {
-            val filteredPoints = mutableListOf<HealthDataPoint>()
+            writeMutex.withLock {
+                val filteredPoints = mutableListOf<HealthDataPoint>()
             val windowMs = if (isIncremental) 120_000L else 60_000L
 
             // ── 0. Deduplication (Bulk query optimization) ──
@@ -322,6 +328,7 @@ class HealthRepository(
             }
             healthDao.insertAll(records)
             healthDao.pruneOldRecords(type, 200)
+            }
         }
     }
 

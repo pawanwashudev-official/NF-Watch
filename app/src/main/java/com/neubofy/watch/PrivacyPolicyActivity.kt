@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.neubofy.watch.ui.theme.NFWatchTheme
+import com.neubofy.watch.ui.theme.WatchTheme
 
 /**
  * Required by Health Connect — shows privacy policy when user checks
@@ -19,7 +19,7 @@ class PrivacyPolicyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            NFWatchTheme {
+            WatchTheme {
                 PrivacyPolicyScreen()
             }
         }
@@ -38,13 +38,13 @@ private fun PrivacyPolicyScreen() {
                 .padding(24.dp)
         ) {
             Text(
-                "NF Watch Privacy Policy",
+                "Watch Privacy Policy",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                """NF Watch is designed with privacy as its core principle.
+                """Watch is designed with privacy as its core principle.
 
 • ALL health & activity data stays on your device inside Health Connect.
 
@@ -52,7 +52,11 @@ private fun PrivacyPolicyScreen() {
 
 • Health data (heart rate, steps, sleep, SpO2) is stored in Android Health Connect — the operating system's health data store. You control this data through Health Connect settings.
 
-• NF Watch only uses Bluetooth to communicate with your GoBoult smartwatch. No other wireless communication occurs.
+• Device Administrator permission is used exclusively to allow you to instantly lock your phone remotely via the watch's Find Phone or Camera Button features.
+
+• Notification Listener access is used exclusively to securely mirror your selected notifications and media playback controls to your watch. No notification content is stored on the phone.
+
+• Watch only uses Bluetooth to communicate with your GoBoult smartwatch. No other wireless communication occurs.
 
 • No analytics, tracking, or telemetry of any kind.
 

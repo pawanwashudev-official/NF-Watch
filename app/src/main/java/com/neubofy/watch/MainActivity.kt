@@ -23,7 +23,7 @@ import com.neubofy.watch.ble.ConnectionState
 import com.neubofy.watch.data.AppCache
 import com.neubofy.watch.data.HealthConnectManager
 import com.neubofy.watch.ui.screens.*
-import com.neubofy.watch.ui.theme.NFWatchTheme
+import com.neubofy.watch.ui.theme.WatchTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -58,8 +58,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Schedule the "Hour Waker" for periodic background sync and reconnection insurance
-        com.neubofy.watch.worker.WatchSyncWorker.schedule(this, 60)
 
         // Conditional Foreground Service Start
         lifecycleScope.launch {
@@ -70,11 +68,7 @@ class MainActivity : ComponentActivity() {
             
             if (complete && hasPerms && runBg) {
                 try {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                        startForegroundService(serviceIntent)
-                    } else {
-                        startService(serviceIntent)
-                    }
+                    startService(serviceIntent)
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -97,8 +91,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiAccent by appCache.uiAccent.collectAsState(initial = "Gold")
-            NFWatchTheme(accentName = uiAccent) {
-                NFWatchApp(
+            WatchTheme(accentName = uiAccent) {
+                WatchApp(
                     bleScanner = bleScanner,
                     connectionManager = connectionManager,
                     appCache = appCache,
@@ -111,7 +105,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun NFWatchApp(
+fun WatchApp(
     bleScanner: BleScanner,
     connectionManager: BleConnectionManager,
     appCache: AppCache,
@@ -261,6 +255,9 @@ fun NFWatchApp(
                     appCache = appCache,
                     onNavigateToNotifications = {
                         navController.navigate("notification_settings")
+                    },
+                    onNavigateToPermissions = {
+                        navController.navigate("permissions")
                     }
                 )
             }
