@@ -57,21 +57,6 @@ fun PermissionsScreen(
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         mutableStateOf(nm.isNotificationPolicyAccessGranted)
     }
-    var batteryOptimized by remember {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-        mutableStateOf(
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                pm.isIgnoringBatteryOptimizations(context.packageName)
-            } else true
-        )
-    }
-    var notificationsGranted by remember {
-        mutableStateOf(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-            } else true
-        )
-    }
     var drawOverlaysGranted by remember {
         mutableStateOf(
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
@@ -91,13 +76,6 @@ fun PermissionsScreen(
                 microphoneGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                 val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
                 dndAccessGranted = nm.isNotificationPolicyAccessGranted
-                val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-                batteryOptimized = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                    pm.isIgnoringBatteryOptimizations(context.packageName)
-                } else true
-                notificationsGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-                } else true
                 drawOverlaysGranted = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                     android.provider.Settings.canDrawOverlays(context)
                 } else true
@@ -145,7 +123,7 @@ fun PermissionsScreen(
         healthConnectGranted = granted.containsAll(HealthConnectManager.PERMISSIONS)
     }
 
-    val allGranted = bluetoothGranted && microphoneGranted && dndAccessGranted && batteryOptimized && notificationsGranted && (healthConnectGranted || !healthConnectAvailable)
+    val allGranted = bluetoothGranted && microphoneGranted && dndAccessGranted && (healthConnectGranted || !healthConnectAvailable)
 
     Scaffold(
         bottomBar = {
@@ -273,48 +251,6 @@ fun PermissionsScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Battery Optimization (for background stability)
-            PermissionCard(
-                icon = Icons.Default.BatteryChargingFull,
-                title = "Background Stability",
-                description = "Ignore battery optimizations to keep the watch connected in the background.",
-                isGranted = batteryOptimized,
-                onRequest = {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                        try {
-                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                data = Uri.parse("package:${context.packageName}")
-                            }
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                            context.startActivity(intent)
-                        }
-                    }
-                }
-            )
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Notifications Permission
-                val notifyLauncher = rememberLauncherForActivityResult(
-                    ActivityResultContracts.RequestPermission()
-                ) { granted -> notificationsGranted = granted }
-
-                PermissionCard(
-                    icon = Icons.Default.Notifications,
-                    title = "Notifications",
-                    description = "Required to show the connection status in your notification bar.",
-                    isGranted = notificationsGranted,
-                    onRequest = {
-                        notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                )
-            }
-
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             // Privacy info cards
             Card(
@@ -343,7 +279,7 @@ fun PermissionsScreen(
                             fontSize = 13.sp
                         )
                         Text(
-                            "❌ No Internet • ✅ Only Audio on Demand",
+                            "🔒 Local Device Storage • ✅ Audio on Demand Only",
                             fontSize = 12.sp,
                             color = Color(0xFF88AA88)
                         )

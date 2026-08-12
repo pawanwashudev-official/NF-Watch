@@ -140,12 +140,8 @@ fun NFWatchApp(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Determine start: permissions (if missing) → home (if paired) → scan
-    val startDestination = when {
-        !hasPermissions -> "permissions"
-        pairedAddress != null -> "home"
-        else -> "scan"
-    }
+    // Determine start: home (if paired) → scan
+    val startDestination = if (pairedAddress != null) "home" else "scan"
 
 
     // Hide bottom nav on onboarding screens

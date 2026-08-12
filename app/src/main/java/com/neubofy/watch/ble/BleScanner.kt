@@ -34,17 +34,7 @@ class BleScanner(private val context: Context) {
                 androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
             }
             
-            val mic = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-            val dnd = nm.isNotificationPolicyAccessGranted
-            
-            val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-            val battery = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                pm.isIgnoringBatteryOptimizations(context.packageName)
-            } else true
-
-            return bluetooth && mic && dnd && battery
+            return bluetooth
         }
 
     }

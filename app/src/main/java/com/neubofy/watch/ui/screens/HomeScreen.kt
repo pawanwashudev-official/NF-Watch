@@ -470,7 +470,7 @@ fun HomeScreen(
                 Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    "100% Offline • No data leaves your phone",
+                    "Private & Secure • Local Health Data Storage",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

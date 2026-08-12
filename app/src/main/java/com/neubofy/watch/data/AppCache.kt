@@ -63,6 +63,8 @@ class AppCache(private val context: Context) {
         val GOAL_CALORIES = intPreferencesKey("goal_calories")
         val VOICE_ASSISTANT_ENABLED = booleanPreferencesKey("voice_assistant_enabled")
         val ALLOWED_NOTIFICATION_PACKAGES = stringSetPreferencesKey("allowed_notification_packages")
+        val NOTIFICATION_MIRROR_ENABLED = booleanPreferencesKey("notification_mirror_enabled")
+        val MUSIC_MIRROR_ENABLED = booleanPreferencesKey("music_mirror_enabled")
     }
 
     val pairedDeviceAddress: Flow<String?> = context.dataStore.data.map { it[PAIRED_DEVICE_ADDRESS] }
@@ -112,6 +114,8 @@ class AppCache(private val context: Context) {
     val goalCalories: Flow<Int> = context.dataStore.data.map { it[GOAL_CALORIES] ?: 500 }
     val voiceAssistantEnabled: Flow<Boolean> = context.dataStore.data.map { it[VOICE_ASSISTANT_ENABLED] ?: false }
     val allowedNotificationPackages: Flow<Set<String>> = context.dataStore.data.map { it[ALLOWED_NOTIFICATION_PACKAGES] ?: emptySet() }
+    val notificationMirrorEnabled: Flow<Boolean> = context.dataStore.data.map { it[NOTIFICATION_MIRROR_ENABLED] ?: false }
+    val musicMirrorEnabled: Flow<Boolean> = context.dataStore.data.map { it[MUSIC_MIRROR_ENABLED] ?: true }
     
     suspend fun setAutoMeasureConfig(
         metricType: String? = null,
@@ -250,6 +254,14 @@ class AppCache(private val context: Context) {
 
     suspend fun setVoiceAssistantEnabled(enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[VOICE_ASSISTANT_ENABLED] = enabled }
+    }
+
+    suspend fun setNotificationMirrorEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[NOTIFICATION_MIRROR_ENABLED] = enabled }
+    }
+
+    suspend fun setMusicMirrorEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[MUSIC_MIRROR_ENABLED] = enabled }
     }
 
     suspend fun setAllowedNotificationPackages(packages: Set<String>) {

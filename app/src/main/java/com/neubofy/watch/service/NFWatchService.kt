@@ -224,17 +224,6 @@ class NFWatchService : Service() {
 
         // Auto-reconnect flow
         reconnectIfPaired()
-
-        // Persistent Find Phone Resume
-        val prefsForFindPhone = getSharedPreferences("nf_watch_boot", Context.MODE_PRIVATE)
-        if (prefsForFindPhone.getBoolean("find_phone_active", false)) {
-            Log.d(TAG, "Resuming Find Phone after boot!")
-            // Slight delay to ensure system services are ready
-            serviceScope.launch {
-                kotlinx.coroutines.delay(2000)
-                connectionManager.triggerFindPhone("boot")
-            }
-        }
     }
 
     private fun reconnectIfPaired(isPriority: Boolean = false, force: Boolean = false) {
@@ -276,21 +265,6 @@ class NFWatchService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "Service onStartCommand: ${intent?.action}")
-
-        if (intent?.action == "com.neubofy.watch.FIND_PHONE_RETRIGGER") {
-            val prefsForFindPhone = getSharedPreferences("nf_watch_boot", android.content.Context.MODE_PRIVATE)
-            if (prefsForFindPhone.getBoolean("find_phone_active", false)) {
-                serviceScope.launch {
-                    connectionManager.triggerFindPhone("alarm_retrigger")
-                }
-            }
-        }
-        // Return STICKY to ensure service restarts if killed by system
-
-
-
-
-
         return START_STICKY
     }
 
