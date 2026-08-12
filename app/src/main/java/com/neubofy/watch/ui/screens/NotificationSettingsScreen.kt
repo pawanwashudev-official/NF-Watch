@@ -56,7 +56,22 @@ fun NotificationSettingsScreen(
         withContext(Dispatchers.IO) {
             val pm = context.packageManager
             val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
-                .filter { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 || it.packageName.contains("google.android.apps.messaging") }
+                .filter { info ->
+                    val pkg = info.packageName
+                    val isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                    val isUpdatedSystem = (info.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                    val hasLaunchIntent = pm.getLaunchIntentForPackage(pkg) != null
+                    
+                    // Exclude raw internal OS framework daemons that have no UI or user relevance
+                    val isInternalFramework = pkg == "android" ||
+                            pkg == "com.android.systemui" ||
+                            pkg == "com.google.android.gms" ||
+                            pkg.startsWith("com.android.providers.") ||
+                            pkg.startsWith("com.android.cts.") ||
+                            pkg.startsWith("com.android.overlay.")
+                    
+                    !isInternalFramework && (!isSystem || isUpdatedSystem || hasLaunchIntent)
+                }
                 .map { info ->
                     AppInfo(
                         name = info.loadLabel(pm).toString(),
@@ -64,7 +79,9 @@ fun NotificationSettingsScreen(
                         icon = info.loadIcon(pm)
                     )
                 }
+                .distinctBy { it.packageName }
                 .sortedBy { it.name.lowercase() }
+
             installedApps = apps
             isLoading = false
         }

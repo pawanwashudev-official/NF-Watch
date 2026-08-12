@@ -571,15 +571,6 @@ fun SettingsScreen(
                         Text("Local Health Connect storage • No third-party tracking", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f))
-                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.MicOff, null, tint = MaterialTheme.colorScheme.inversePrimary, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text("No Microphone Access", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
-                        Text("Mic permission explicitly blocked", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))

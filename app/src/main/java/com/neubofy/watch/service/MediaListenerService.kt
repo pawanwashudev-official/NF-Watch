@@ -123,18 +123,19 @@ class MediaListenerService : NotificationListenerService() {
                 val displayTitle = if (title.isNotBlank()) title else "Notification"
                 
                 val appType = when {
-                    pkg.contains("dialer") || pkg.contains("telecom") -> 0 // Call
-                    pkg.contains("mms") || pkg.contains("sms") || pkg.contains("messaging") -> 1 // SMS
+                    pkg.contains("dialer") || pkg.contains("telecom") || pkg.contains("phone") || pkg.contains("incallui") -> 0 // Call
+                    pkg.contains("mms") || pkg.contains("sms") -> 1 // SMS
                     pkg.contains("tencent.mm") -> 2 // WeChat
                     pkg.contains("tencent.mobileqq") -> 3 // QQ
-                    pkg.contains("facebook") -> 4 // Facebook
-                    pkg.contains("twitter") -> 5 // Twitter
+                    pkg.contains("facebook") || pkg.contains("katana") || pkg.contains("orca") -> 4 // Facebook / Messenger
+                    pkg.contains("twitter") || pkg.contains("x.android") -> 5 // Twitter / X
+                    pkg.contains("whatsapp") -> 8 // WhatsApp
                     pkg.contains("instagram") -> 6 // Instagram
                     pkg.contains("skype") -> 7 // Skype
-                    pkg.contains("whatsapp") -> 8 // WhatsApp
                     pkg.contains("line") -> 9 // Line
                     pkg.contains("kakao") -> 10 // KakaoTalk
-                    else -> 11 // Other
+                    pkg.contains("gmail") || pkg.contains("email") || pkg.contains("outlook") || pkg.contains("mail") -> 11 // Email
+                    else -> 12 // General App Notification (Message/App icon instead of Email)
                 }
                 
                 // Send to BleConnectionManager

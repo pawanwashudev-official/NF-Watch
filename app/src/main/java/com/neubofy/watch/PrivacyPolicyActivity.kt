@@ -50,8 +50,6 @@ private fun PrivacyPolicyScreen() {
 
 • Internet access is used exclusively for weather sync via Open-Meteo and checking official app updates via GitHub Releases. No personal or health data is ever transmitted.
 
-• NF Watch does NOT access your microphone. The microphone permission is explicitly blocked.
-
 • Health data (heart rate, steps, sleep, SpO2) is stored in Android Health Connect — the operating system's health data store. You control this data through Health Connect settings.
 
 • NF Watch only uses Bluetooth to communicate with your GoBoult smartwatch. No other wireless communication occurs.
