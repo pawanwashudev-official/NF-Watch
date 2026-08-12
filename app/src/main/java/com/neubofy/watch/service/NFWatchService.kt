@@ -64,14 +64,8 @@ class NFWatchService : Service() {
                         }
                     }
                     BluetoothAdapter.STATE_OFF -> {
-                        Log.d(TAG, "Bluetooth turned OFF. Attempting to maintain BLE-only connection...")
+                        Log.d(TAG, "Bluetooth turned OFF. Disconnecting watch.")
                         connectionManager.onBluetoothOff()
-                        // Wait for OS to settle and kill previous GATT, then recreate the connection listener
-                        serviceScope.launch {
-                            delay(3000)
-                            Log.d(TAG, "Recreating BLE connection listener while BT toggle is OFF")
-                            reconnectIfPaired(isPriority = false, force = true)
-                        }
                     }
                 }
             }

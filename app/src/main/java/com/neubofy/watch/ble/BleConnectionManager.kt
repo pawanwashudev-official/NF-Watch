@@ -745,9 +745,13 @@ class BleConnectionManager private constructor(private val context: Context) {
      * Called on BT OFF. We log it, but we don't manually set DISCONNECTED.
      * We let the Bluetooth stack tell us if the actual GATT link is dead via onConnectionStateChange.
      */
+    @SuppressLint("MissingPermission")
     fun onBluetoothOff() {
-        addLog("EVENT", "BT_OFF_SIGNAL", null, null, null, "System Bluetooth Toggle OFF - Observing BLE link status")
-        // We let the GATT callback handle the true disconnection.
+        addLog("EVENT", "BT_OFF_SIGNAL", null, null, null, "System Bluetooth Toggle OFF - Disconnecting")
+        stopAllBackgroundWork()
+        closeGatt()
+        connectedDeviceAddress = null
+        _connectionState.value = ConnectionState.DISCONNECTED
     }
 
     private fun stopAllBackgroundWork() {
