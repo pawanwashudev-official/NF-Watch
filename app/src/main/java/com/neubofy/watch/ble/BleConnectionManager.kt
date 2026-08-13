@@ -266,8 +266,16 @@ class BleConnectionManager private constructor(private val context: Context) {
                     if (wasManual) {
                         // unpair() already handled gatt.close()
                     } else {
-                        // Do NOT close GATT — autoConnect=true will reconnect automatically
-                        addLog("EVENT", "WAITING_RECONNECT", null, null, null, "Signal lost, Android auto-reconnect active")
+                        // The connection dropped (or an active connect failed).
+                        // Instead of trusting the OS to keep the old GATT alive properly,
+                        // we aggressively recreate it to ensure a clean slate for the passive auto-reconnect.
+                        addLog("EVENT", "WAITING_RECONNECT", null, null, null, "Signal lost, queuing clean auto-reconnect")
+                        scope.launch {
+                            delay(1000)
+                            if (_connectionState.value == ConnectionState.DISCONNECTED) {
+                                connect(deviceAddress, isPriority = false)
+                            }
+                        }
                     }
                 }
             }
@@ -683,13 +691,8 @@ class BleConnectionManager private constructor(private val context: Context) {
         // If already connected, do nothing
         if (_connectionState.value == ConnectionState.CONNECTED) return
         
-        // If already connecting and we aren't changing the priority, do nothing
-        // (Note: we use connectedDeviceAddress to check if it's the same device)
-        if (_connectionState.value == ConnectionState.CONNECTING && connectedDeviceAddress == deviceAddress) {
-             // In current design, we just wait. If we want to flip priority, we could close and restart, 
-             // but GATT operations are sensitive. We'll stick to a clean start if DISCONNECTED.
-             return 
-        }
+        // Remove the block that ignores new requests when CONNECTING.
+        // If a new request comes in, we aggressively close the old one and start fresh.
 
         closeGatt()
         
@@ -720,10 +723,8 @@ class BleConnectionManager private constructor(private val context: Context) {
     fun reconnect(deviceAddress: String? = null, isPriority: Boolean = false) {
         val address = deviceAddress ?: connectedDeviceAddress ?: return
         
-        // Force state to DISCONNECTED if we need to restart a stalled or zombie connection
-        if (isPriority) {
-             _connectionState.value = ConnectionState.DISCONNECTED
-        }
+        // Always force state to DISCONNECTED to break any zombie CONNECTING states
+        _connectionState.value = ConnectionState.DISCONNECTED
         
         connect(address, isPriority)
     }

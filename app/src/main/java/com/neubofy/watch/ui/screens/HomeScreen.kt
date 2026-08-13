@@ -293,6 +293,8 @@ fun HomeScreen(
             }
         }
 
+        val isConnecting = connectionState == ConnectionState.CONNECTING || connectionState == ConnectionState.DISCOVERING_SERVICES
+
         // ═══ Connection Card ═══
         if (!isConnected) {
             GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -300,14 +302,20 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.WatchOff, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
+                    if (isConnecting) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Default.WatchOff, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
+                    }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Disconnected", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                        Text("Tap to reconnect", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (isConnecting) "Connecting..." else "Disconnected", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                        Text(if (isConnecting) "Please wait" else "Tap to reconnect", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    IconButton(onClick = { connectionManager.reconnect() }) {
-                        Icon(Icons.Default.Refresh, null, tint = MaterialTheme.colorScheme.primary)
+                    if (!isConnecting) {
+                        IconButton(onClick = { connectionManager.reconnect(isPriority = true) }) {
+                            Icon(Icons.Default.Refresh, null, tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
