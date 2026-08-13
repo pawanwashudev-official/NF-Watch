@@ -31,10 +31,10 @@ object GoBoultProtocol {
         // The watch expects the timestamp to be shifted such that it aligns with the timezone sent.
         // If we send the local timezone offset, we need to shift the epoch to match it relative to UTC.
         // Actually, most Moyoung watches expect the timestamp to be (UTC time + localOffset - (offsetHours * 3600))
-        // Since offsetHours is exactly localOffset / 3600, this just cancels out.
-        // The watch firmware internally does: display_time = timestamp + (timezone_offset * 3600)
-        // Therefore, we just need to send the standard UTC epoch seconds!
-        val timeSeconds = (now / 1000L).toInt()
+        // If there is a partial hour offset (like +05:30), offsetHours * 3600 won't cover the full localOffset.
+        // We shift the timestamp by the remainder so the watch displays the exact correct local time.
+        // The watch firmware internally does: display_time = timestamp + (offsetHours * 3600)
+        val timeSeconds = (now / 1000L).toInt() + (localOffsetMs / 1000) - (offsetHours * 3600)
         
         val payload = byteArrayOf(
             (timeSeconds shr 24).toByte(),
