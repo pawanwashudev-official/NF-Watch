@@ -57,10 +57,15 @@ class NFWatchService : Service() {
                 val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
                 when (state) {
                     BluetoothAdapter.STATE_ON -> {
-                        Log.d(TAG, "Bluetooth turned ON, allowing passive auto-reconnect")
-                        // Passive reconnect (autoConnect = true), no battery drain polling
-                        serviceScope.launch {
-                            reconnectIfPaired(isPriority = false, force = true)
+                        Log.d(TAG, "Bluetooth turned ON")
+                        if (connectionManager.connectionState.value != ConnectionState.CONNECTED) {
+                            Log.d(TAG, "Allowing passive auto-reconnect")
+                            // Passive reconnect (autoConnect = true), no battery drain polling
+                            serviceScope.launch {
+                                reconnectIfPaired(isPriority = false, force = true)
+                            }
+                        } else {
+                            Log.d(TAG, "Already connected via BLE feature. Skipping reset.")
                         }
                     }
                     BluetoothAdapter.STATE_OFF -> {
